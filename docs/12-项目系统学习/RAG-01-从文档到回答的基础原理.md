@@ -1,12 +1,10 @@
 # RAG 01：从文档到回答的基础原理
 
-> 2026-10-14。本人明确反馈 RAG 原理和底层是薄弱点；RAG 调整为当前学习主线。本文是已交付的第一课正文，建议 60–90 分钟，可自行分次阅读。零付费、零服务启动、零业务库写入；不需要先完成并发、MySQL 或 Spring 网课。
+> 2026-10-14。本人明确反馈 RAG 原理和底层是薄弱点；RAG是本项目当前优先补课模块，完整业务见 [面试项目学习总纲](面试项目学习总纲.md)。本文是已交付的第一课正文，建议 60–90 分钟，可自行分次阅读。零付费、零服务启动、零业务库写入；不需要先完成并发、MySQL 或 Spring 网课。
 
 ## 从哪里开始
 
-先读本文“RAG 到底做了什么”与“两条链”，再看 [黑马 Spring AI 中文网课第21集：向量模型](https://www.bilibili.com/video/BV1MtZnYtEB3/?p=21)。接着读本课指定的 blog 四个方法。其他Java基础只在当前代码或原理卡住时补。
-
-网课后续按 22 → 23 → 24 看，不要求当天全部完成：22是向量数据库和PDF处理，23在页面中叫“SpringAI-ChatGPT-读取PDF和向量搜索”，24叫“SpringAI-ChatGPT-实现ChatGPT应用”。页面原题如此，学习时关注知识库问答的数据链。每次只选一个环节；网课版本/API与自己的项目可能不同，不照抄依赖或部署配置。
+先读本文“RAG到底做了什么”与“两条链”，再按本课四方法追当前项目。外部课程是可选概念补课，不是学习前置或唯一主课；先不启动服务、不导入、不付费调用。涉及面试、评分、复习和工具的整体关系见总纲。
 
 ## RAG 到底做了什么
 
@@ -44,9 +42,11 @@ flowchart LR
 
 Chunk 是可以独立索引、召回的文本片段。太大可能主题混杂，太小可能失去定义、条件和结论。Overlap 是相邻片段共享一部分文本，主要减少边界切断带来的信息丢失，但会增加片段数、重复上下文和索引成本。
 
-在 blog 中，buildChunkedDocuments 调用 splitContent，配置 CHUNK_SIZE=1200、CHUNK_OVERLAP=150。splitContent 使用 String.length()/substring，所以这里是 Java UTF-16 code unit 的长度，不是 1200 Token，也不能严谨地称为1200个中文字符。step=1050。以普通BMP文字构成的2200长度示例，窗口可写成 [0,1200)、[1050,2200)，第二块与第一块重叠150；这是说明切分机制的人工例子，不是运行结果。
+本项目MarkdownSectionChunker使用TokenBudget，并根据TEXT/TABLE等blockType选择切分策略。不是按固定字符窗口1200/150切分。Token与String.length不同，具体模型计量契约与默认上限需要看配置和TokenBudget；技术总结记录默认单块600Token，但不能把默认当成每个请求的实际值。
 
-每块除正文外还有 articleId、title、url、chunkIndex、chunkTotal。metadata帮助过滤、定位来源和关联原文章；如果只存向量而无法取回原文与来源，问答就缺少可读上下文和追溯依据。
+MarkdownChunk保存source、order、sectionOrder、headingLevel、headingPath、content、pageNumber和blockType，帮助检索结果定位章节、片段、页码和类型。文档版本与索引generation通过其他数据结构关联，不把它们误说成MarkdownChunk当前record字段。
+
+
 
 ## 第二步：Embedding 到底是什么
 
@@ -74,34 +74,32 @@ TopK=5 表示本次搜索最多取5个候选，并不表示五个都与问题相
 
 通常至少包括指令、用户问题和检索上下文。模型不是通过一个“向量数据库连接”自行浏览整个知识库；应用取出相关原文，并把它们组织到本次模型输入里。
 
-blog 当前将检索结果的 text 用换行拼接，然后构造 Prompt：要求根据上下文回答，缺少答案就返回兜底，并注明文章标题。Prompt 是行为引导，仍需考虑检索错位、遗漏、矛盾、噪声和模型生成错误。
+本项目preparePromptContext先检查指令和完整问题能否放入输入预算，再逐个选择资料，最后从最新历史向前选。buildPrompt明确历史仅用于理解指代、不作为资料证据。实际送入模型的资料可能少于检索候选。Prompt是行为引导，仍需考虑检索错位、遗漏、矛盾、噪声和生成错误。
 
 Token是模型分词后的计量单元，与字符数不同。上下文窗口需要同时容纳指令、历史、问题、资料以及模型/接口所需的输出预算；一味增大TopK可能引入噪声、重复和更高延迟，不是免费提高质量。
 
 ## 第五步：来源为什么不等于证据正确
 
-blog buildSources 根据 title/url去重，形成展示来源。它说明哪些检索文档被返回到应用，不单独证明模型每句话都得到这些文档支持。
+本项目RagAnswerService在生成后调用evidenceValidator.validate，并根据验证结果返回正常、部分回答或证据无效结果。比仅展示来源多了一层程序校验，但校验存在也不自动保证所有语义判断百分百正确。
 
-至少区分三个事实：来源是否存在；引用编号/格式是否有效；具体结论是否被该来源支持。你的 RAG 项目后续需要深入的是检索拒答、引用与claim校验等增强机制，而不只是在回答下面放几条链接。
+至少区分三个事实：来源是否存在；引用编号/格式是否有效；具体结论是否被该来源支持。本项目后续需要深入的是检索拒答、引用与claim校验等增强机制，而不只是在回答下面放几条链接。
 
-## 四个真实源码入口
+## 四个真实源码入口（只看本项目）
 
 | 顺序 | 方法 | 先看什么 | 对应本课概念 |
 | --- | --- | --- | --- |
-| 1 | [AiArticleServiceImpl.buildChunkedDocuments](D:/IdeaProjects/blog/blog-springboot/src/main/java/com/ican/service/impl/AiArticleServiceImpl.java:114) | 正文如何切片；每个Document存哪些metadata | 文档、Chunk、来源 |
-| 2 | [AiArticleServiceImpl.splitContent](D:/IdeaProjects/blog/blog-springboot/src/main/java/com/ican/service/impl/AiArticleServiceImpl.java:135) | 长度、overlap、step、substring窗口 | 粒度与边界 |
-| 3 | [AiArticleServiceImpl.addDocumentsInBatches](D:/IdeaProjects/blog/blog-springboot/src/main/java/com/ican/service/impl/AiArticleServiceImpl.java:104) | 每批最多10个Document，交给VectorStore.add | 索引链封装边界 |
-| 4 | [AiRagServiceImpl.chat](D:/IdeaProjects/blog/blog-springboot/src/main/java/com/ican/service/impl/AiRagServiceImpl.java:34) | TopK5检索、空结果、拼context、Prompt、生成、来源 | 使用知识链 |
+| 1 | [MarkdownContentImporter.importDocument](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/document/MarkdownContentImporter.java:70) | 切片、登记、索引、失败补偿和旧版本处理；首课不展开全部恢复 | 准备知识链 |
+| 2 | [MarkdownSectionChunker.chunk](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/document/MarkdownSectionChunker.java:28) | 按块类型分支与TokenBudget；具体表格算法下一课读 | Chunk与结构 |
+| 3 | [MarkdownHybridSearchService.searchDetailed](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/vector/MarkdownHybridSearchService.java:29) | Dense/Sparse候选、身份去重、RRF排序与降级；首课只认职责 | 使用知识链的检索 |
+| 4 | [RagAnswerService.answer](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/rag/RagAnswerService.java:213) | 缓存、检索、实际上下文、生成、证据和失败结果 | 生成与服务端校验 |
 
-当前 processArticle 会先生成摘要/标签并更新文章，再准备原文章内容的Document并add。这条方法里前面的摘要/标签是其他AI能力，不是Embedding；实际索引Document来自原content。本文不要求展开整个AI任务/MQ链。
-
-VectorStore内部Embedding提供者、Qdrant配置和响应元数据仍需下一课定向核对；没有静态分析依据时，不声称当前采用某个特定向量模型、维度或HNSW参数。也不据add调用证明真实入库成功、重建无重复或旧向量已清理。
+索引通过chunkIndexer封装；具体Embedding配置、向量维度、Qdrant索引参数后续当课核对，不能根据方法名就当作已验证。方法调用存在也不证明服务运行或真实向量入库成功。
 
 ## 一个失败场景：最相近的内容仍然没有答案
 
 假设问题是“新版服务的超时阈值是多少”，资料库只有旧版相关内容。检索仍可能返回相近片段。即使它们很相关，也未必能够回答新版阈值；模型若从旧值生成确定结论，就是有检索、有来源但答案不受当前事实支持。
 
-blog当前显式处理检索异常、空结果、无文本和生成空字符串；这个方法里没有对“TopK候选虽非空但缺少答案”做程序化判定，也没有catch生成调用的异常。完整全局异常处理尚未核对，不能据此断言整个接口没有处理异常。
+本项目同步answer会区分实际上下文为空、生成空/兜底、证据校验结果、检索不可用、超时与过载；代码有明确拒答/失败路径。但是版本错配、检索内容缺少关键条件或语义校验局限，仍可能使结果不满足当前问题。哪些分支能阻断具体坏例需要对应证据，不能笼统宣称“接入验证器便不会答错”。
 
 处理这个问题要分别考虑资料版本、过滤、召回质量、拒答规则、证据校验和生成行为；“多取几块”或“换个更强模型”不能保证修复。相关课程后面按单一问题展开。
 
@@ -120,7 +118,7 @@ blog当前显式处理检索异常、空结果、无文本和生成空字符串�
 
 | 用途 | 入口 | 具体读/看什么 |
 | --- | --- | --- |
-| 中文视频主课 | [黑马 Spring AI + DeepSeek](https://www.bilibili.com/video/BV1MtZnYtEB3/) | 02认识大模型、06调用模型、10Chat快速入门按需；RAG主段21–24，15提示词工程只补概念 |
+| 可选中文概念补课 | [黑马 Spring AI + DeepSeek](https://www.bilibili.com/video/BV1MtZnYtEB3/) | 2025-04-01发布，按需看21–24的概念；不用旧课程代码替代本项目1.1.8实现，具体课程依赖未核实 |
 | 文档与切分 | [Spring AI ETL Pipeline](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html) | Document、Reader/Transformer/Writer与切分；再对照自己的parser/chunker |
 | 向量表示 | [Spring AI Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings.html) | 文本→向量、接口职责；实现配置下一课核对 |
 | 向量存储 | [Spring AI Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | add、similaritySearch、SearchRequest、metadata过滤 |
@@ -133,8 +131,8 @@ blog当前显式处理检索异常、空结果、无文本和生成空字符串�
 
 | RAG学习单元 | 解决的问题 | 主要实现桥梁 | 状态 |
 | --- | --- | --- | --- |
-| 01 | RAG两条链，Chunk/Embedding/检索/生成如何连接 | blog上述四方法 | 本文已交付 |
-| 02 | 文档结构、Token与切分为什么影响回答 | blog简单窗口 → RAG parser/chunker | 待编写；仅定向核对相关方法 |
+| 01 | RAG两条链，Chunk/Embedding/检索/生成如何连接 | 本项目上述四方法 | 本文已交付 |
+| 02 | 文档结构、Token与切分为什么影响回答 | 本项目parser/chunker/TokenBudget | 待编写；仅定向核对相关方法 |
 | 03 | Embedding、相似度、模型维度、ANN/HNSW原理与过滤 | VectorStore配置/查询 → 项目Qdrant适配 | 待编写 |
 | 04 | Dense、倒排/BM25、Hybrid、RRF为什么互补 | MarkdownHybridSearchService相关方法 | 待编写 |
 | 05 | TopK、阈值、无答案、噪声与Hard Negative | 项目拒答/检索日志 | 待编写 |
