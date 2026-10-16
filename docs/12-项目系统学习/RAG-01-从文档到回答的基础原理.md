@@ -132,7 +132,7 @@ Token是模型分词后的计量单元，与字符数不同。上下文窗口需
 | RAG学习单元 | 解决的问题 | 主要实现桥梁 | 状态 |
 | --- | --- | --- | --- |
 | 01 | RAG两条链，Chunk/Embedding/检索/生成如何连接 | 本项目上述四方法 | 本文已交付 |
-| 02 | 文档结构、Token与切分为什么影响回答 | 本项目parser/chunker/TokenBudget | 待编写；仅定向核对相关方法 |
+| 02 | [文档结构、Token与切分为什么影响回答](RAG-02-Token与结构切分如何影响召回与证据.md) | 本项目chunk/addTextChunks/addTableChunks、TokenBudget.truncate | 2026-10-16正文已交付；静态核对，不代表本人掌握 |
 | 03 | Embedding、相似度、模型维度、ANN/HNSW原理与过滤 | VectorStore配置/查询 → 项目Qdrant适配 | 待编写 |
 | 04 | Dense、倒排/BM25、Hybrid、RRF为什么互补 | MarkdownHybridSearchService相关方法 | 待编写 |
 | 05 | TopK、阈值、无答案、噪声与Hard Negative | 项目拒答/检索日志 | 待编写 |
