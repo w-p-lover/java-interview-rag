@@ -234,6 +234,6 @@ flowchart TD
 
 ## 下一课与需要时的补课
 
-下一单元是 RAG03：Chunk 怎样转成向量，文档/查询模型为什么必须兼容，metadata 怎样参与版本可见性过滤；用简小向量例子解释相似度、精确搜索与 ANN/HNSW 的取舍。主要入口拟为 `QdrantMarkdownChunkIndexer.write/toVectorDocument`、`MarkdownSimilaritySearchService.search`，辅以索引契约和 storage 配置。具体维度、距离与 HNSW 参数必须当课核对，未查明的不当作项目已配置事实。
+下一单元 [RAG03：Chunk到向量、相似度与版本过滤](RAG-03-Chunk到向量相似度与版本过滤.md) 已于2026-10-17交付（80分钟）：解释文档/查询模型兼容、实际批量输入、metadata版本可见性，以及相似度、精确搜索与ANN/HNSW的取舍。主入口为 `QdrantMarkdownChunkIndexer.write/toVectorDocument`、`MarkdownSimilaritySearchService.search` 和 `Snapshot.isPublished`。仓库默认模型/维度已核对，运行collection维度、距离和HNSW参数仍未验证。
 
 本课不用再找一套课程。基础卡住时按 [现有网课补课清单](面试项目网课补课清单.md) 定向补“加载与切分”或“向量/RAG”对应章节；该清单记录的是此前目录核对，不表示本轮重新验收完整播放或版本兼容。全项目其他模块继续见 [总纲](面试项目学习总纲.md) 和 [导航](00-学习导航.md)，不因当前补 RAG 而改成只学 RAG。
