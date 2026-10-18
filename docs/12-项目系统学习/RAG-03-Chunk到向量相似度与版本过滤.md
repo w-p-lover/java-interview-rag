@@ -229,6 +229,6 @@ flowchart TD
 
 ## 下一课与按需补充
 
-下一课 RAG04 讲 Sparse/Lucene/BM25：词项怎样进入倒排索引，词频与文档长度怎样影响排名，中文与精确标识符有什么边界，以及为什么不能直接比较 BM25 与 Dense 分数。主入口拟为 `LuceneMarkdownChunkIndex.buildGeneration/toLuceneDocument/search`，必要时核对 Analyzer 与发布过滤；随后再讲 Hybrid/RRF、去重和降级。本轮只定位这些方法，没有预先声明其全部分支行为。
+接续正文[RAG04：Sparse倒排索引与BM25](RAG-04-Sparse倒排索引与BM25如何寻找证据.md)已于2026-10-18交付：讲词项怎样进入倒排索引、词频与长度如何影响排名、中文/标识符边界，以及Lucene命中与Sparse证据门槛的区别。主入口为`toLuceneDocument/buildGeneration/search/publishedQuery`；随后再讲Hybrid/RRF、去重和降级。RAG03当日仅定位方法，具体核对证据以RAG04为准。
 
 基础补课沿用 [网课清单](面试项目网课补课清单.md) 中的向量/Embedding/检索章节；只补当前疑问。Spring 注入、Java 接口默认方法与批处理边界已在本课结合实际路径解释，无需为继续学习先观看整套课程。
