@@ -46,7 +46,7 @@ Prompt 应要求仅基于编号证据回答并允许明确不足。生成后逐 
 
 ## 六、本项目完整链路
 
-资料导入保存快照并同时构建 Qdrant Dense 与 Lucene Sparse；Hybrid 并行召回后 RRF 融合。`RagAnswerService` 构造有界上下文、调用模型、校验 claim 引文、记录召回日志，并只缓存 grounded 回答。固定评估区分 Dense/Sparse/Hybrid、Hard Negative 和结构召回。
+资料导入保存快照并构建 Qdrant Dense 与 Lucene Sparse；Hybrid 按 Dense→Sparse 顺序召回后 RRF 融合。`RagAnswerService` 构造有界上下文、调用模型、校验 claim 引文、记录召回日志，并只缓存 grounded 回答。固定评估区分 Dense/Sparse/Hybrid、Hard Negative 和结构召回。
 
 复习助手只注册任务列表、进展和改期工具；顶层 sessionId 进入 ToolContext，模型参数必须匹配，写入日期还需结构化确认。当前定位是受控 Tool Calling/轻量 Agent，不宣称自由多 Agent 平台。
 

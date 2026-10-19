@@ -208,6 +208,6 @@ storage配置用FSDirectory，路径默认`.tmp/sparse-index`、可被配置覆�
 
 ## 下一课
 
-下一正文RAG05：Hybrid/RRF怎样融合Dense与Sparse候选、怎样按Chunk身份去重、一路失败时如何降级，以及排序相同如何保持稳定。主要入口拟为`MarkdownHybridSearchService.searchDetailed`、`ChunkIdentity.from`、`Candidate.rrfScore/toHit`；必要时读`acceptDense/acceptSparse`。本轮只定位下一课类的方法，不提前断言其完整行为。
+接续正文已交付：[RAG05：Hybrid/RRF、去重与降级](RAG-05-Hybrid与RRF如何融合去重及降级.md)（2026-10-19，80分钟）。先手算两路候选，再沿`MarkdownHybridSearchService.searchDetailed`、`ChunkIdentity.from`、`Candidate.rrfScore/toHit`四方法读身份合并、稳定排序与异常降级。相关源码分支以RAG05当课核对为准；本RAG04未追加运行验收。
 
 返回[学习导航](00-学习导航.md)或[项目总纲](面试项目学习总纲.md)。基础仍从本项目当前链补，不另开每日题库或代理训练。
