@@ -209,6 +209,6 @@ flowchart TD
 
 ## 下一课
 
-下一正文RAG06：TopK、阈值、最小证据门槛与可靠拒答，覆盖导航第14项。重点区分未召回、候选被路内门槛过滤、资料不足与生成后证据无效；用Hard Negative说明Precision/Recall的取舍。
+接续正文已交付：[RAG06：TopK、阈值、证据门槛与可靠拒答](RAG-06-TopK阈值证据门槛与可靠拒答.md)（2026-10-20，80分钟），覆盖导航第14项。区分未召回、候选被路内门槛过滤、预算后来源不足与生成后证据判断；用Hard Negative说明Precision/Recall的取舍。
 
-拟围绕`SparseQueryEvidencePolicy.hasEnoughEvidence/technicalAnchors`与`RagAnswerService.retrieve/answer`四个主要方法展开，必要时定位上下文裁剪的拒答入口。当前仅复用RAG04已核实门槛和本课调用方局部片段；完整判断链、指标例子与不同失败响应留待下一课核对。不新增题库、不跑旧付费样本，也不把第15–17项生成/claim/SSE整体计为完成。
+四个主要方法为`SparseQueryEvidencePolicy.hasEnoughEvidence/technicalAnchors`与`RagAnswerService.retrieve/answer`，另核对预算导致空来源、部分回答及异常返回的直接支持分支。第15–17项完整Prompt/claim/SSE仍留待对应课程，不因读过调用位置而计为完成。
