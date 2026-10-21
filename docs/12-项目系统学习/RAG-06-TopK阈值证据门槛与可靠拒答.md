@@ -225,4 +225,4 @@ flowchart TD
 
 ## 下一课
 
-下一正文RAG07：RAG如何组织模型输入，对应导航第15项。主要入口拟为`RagAnswerService.preparePromptContext/buildPrompt/boundHistory/formatSource`，围绕原问题、检索问题、历史与资料编号，讲完整输入预算、Prompt版本与指令/资料边界。本轮只为拒答核对预算直接分支；完整历史挑选、格式开销和输入构造留待下一课实讲，不把第15–17项整体计为已交付。
+接续正文已于2026-10-21交付：[RAG07：模型输入、Prompt、历史与预算](RAG-07-模型输入Prompt历史与预算.md)，85分钟，对应导航第15项。沿`RagAnswerService.preparePromptContext/buildPrompt/boundHistory/formatSource`，从追问例子进入全Prompt预算手推、两次历史筛选、来源重编号和指令/事实边界。第16–17项完整引用/claim算法与SSE仍待相应课程。
