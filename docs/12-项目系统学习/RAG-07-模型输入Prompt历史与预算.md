@@ -237,4 +237,4 @@ Service还保留可选contextExpander调用，但本轮读到的[storage装配](
 
 ## 下一课
 
-下一正文RAG08：来源存在、引用合法与claim支持为什么是三个层次，对应导航第16项。主要入口拟为`RagAnswerCitationValidator.validate`、`RagAnswerEvidenceValidator.validate/evaluateClaim`和`RagAnswerService.partialAnswer`，围绕句子切分、句后编号归属、正文锚点/否定冲突、部分回答及验证器局限展开；本轮只做输入编排，未交付完整claim算法或SSE课程。材料继续建设，本人位置只随真实反馈更新。
+接续正文已于2026-10-22交付：[RAG08：来源、引用与claim支持的边界](RAG-08-来源引用与claim支持的边界.md)，85分钟，对应导航第16项。沿`RagAnswerCitationValidator.validate`、`RagAnswerEvidenceValidator.validate/evaluateClaim`和`RagAnswerService.partialAnswer`，解释句后编号归属、正文锚点/否定冲突、部分回答及验证器局限；SSE仍待第17项。材料继续建设，本人位置只随真实反馈更新。
