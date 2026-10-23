@@ -31,7 +31,7 @@ defineExpose({ refresh });
 
 <template>
   <section v-if="!loading && !error && !result?.documents.length" class="library-welcome">
-    <div class="document-scene" aria-hidden="true"><BookOpen :size="26" /></div>
+    <div class="document-scene" aria-hidden="true"><span class="document-leaf"></span><span class="document-leaf"></span><BookOpen :size="26" /></div>
     <h2>尚未登记资料</h2>
     <button v-if="allowImport" type="button" class="library-import shimmer-action" @click="$emit('import')"><Plus :size="17" aria-hidden="true" />导入知识资料</button>
     <RouterLink v-else to="/" class="library-import">前往导入资料</RouterLink>
@@ -88,14 +88,22 @@ defineExpose({ refresh });
 }
 @media (prefers-reduced-motion: reduce) {  .reader-enter-from { transform: none; } }
 .library-welcome { min-height: 280px; padding: 40px 24px; border-color: var(--color-rule); background: #fdfdfe; }
-.document-scene { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid #e6e0ef; border-radius: 12px; background: #f1edf8; color: #8a68cb; }
-.library-welcome h2 { margin-top: 18px; font-size: 14px; }
-.library-import { min-height: 36px; margin-top: 20px; padding: 8px 14px; font-size: 12px; font-weight: 500; }
+.document-scene { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid #e6e0ef; border-radius: 12px; background: #eee7fa; color: #7953bf; }
+.library-welcome h2 { margin-top: 18px; font-size: 15px; }
+.library-import { min-height: 36px; margin-top: 20px; padding: 8px 14px; font-size: 13px; font-weight: 500; }
 .library-workspace { grid-template-columns: 256px minmax(0, 1fr); min-height: 360px; }
 .library-index { background: #fafbfc; padding: 16px; }
 .library-reader { padding: 24px; }
 .reader-placeholder { min-height: 280px; }
-.reader-placeholder > svg { color: #8a68cb; }
-.reader-placeholder h2 { font-size: 14px; }
+.reader-placeholder > svg { color: #7953bf; }
+.reader-placeholder h2 { font-size: 15px; }
 @media (max-width: 58rem) { .library-workspace { grid-template-columns: 1fr; } }
+.document-leaf { position: absolute; inset: 9px 11px; border: 1px solid #c0a8e0; border-radius: 4px; background: #f9f5ff; transform-origin: 50% 100%; transition: transform 380ms var(--ease-out); }
+.document-leaf:nth-child(1) { transform: translateY(-4px) rotate(-8deg); }
+.document-leaf:nth-child(2) { transform: translateY(-2px) rotate(6deg); }
+.document-scene > svg { position: relative; z-index: 1; transition: transform 380ms var(--ease-out); }
+.library-welcome:is(:hover, :focus-within) .document-leaf:nth-child(1) { transform: translate(-7px, -11px) rotate(-18deg); }
+.library-welcome:is(:hover, :focus-within) .document-leaf:nth-child(2) { transform: translate(7px, -8px) rotate(15deg); }
+.library-welcome:is(:hover, :focus-within) .document-scene > svg { transform: translateY(3px); }
+@media (prefers-reduced-motion: reduce) { .document-leaf, .document-scene > svg { transition: none; transform: none !important; } }
 </style>

@@ -22,6 +22,6 @@ const activePanel = shallowRef("retrieval");
 
 <style scoped>
 .experiment-tabs { display: flex; gap: 8px; margin-bottom: 28px; border-bottom: 1px solid var(--color-rule); }
-.experiment-tabs button { padding: 10px 16px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-muted); font-size: 12px; }
+.experiment-tabs button { padding: 10px 16px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-muted); font-size: 13px; }
 .experiment-tabs button[aria-pressed="true"] { border-bottom-color: var(--color-ink); color: var(--color-ink); font-weight: 600; }
 </style>

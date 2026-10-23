@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import ActivityOrb from "@/components/ActivityOrb.vue";
 import { LoaderCircle, Search, X } from "@lucide/vue";
 
 const props = withDefaults(defineProps<{
@@ -49,7 +50,8 @@ function handleKeydown(event: KeyboardEvent): void {
 <template>
   <section id="knowledge-question" class="question-composer" aria-labelledby="question-title">
     <header>
-      <div>
+      <div class="composer-title">
+        <ActivityOrb :active="busy" />
         <h2 id="question-title">{{ copy.title }}</h2>
       </div>
       <button
@@ -80,7 +82,7 @@ function handleKeydown(event: KeyboardEvent): void {
         {{ questionLength }} / {{ maxLength }}
       </span>
       <button
-        class="submit-button"
+        class="submit-button shimmer-action"
         type="button"
         :disabled="!canSubmit"
         @click="emit('submit')"
@@ -117,10 +119,7 @@ footer {
   gap: var(--space-md);
 }
 
-header > div {
-  display: grid;
-  gap: var(--space-2xs);
-}
+.composer-title { display: flex; align-items: center; gap: 10px; }
 
 h2 {
   margin: 0;
@@ -235,8 +234,8 @@ textarea:disabled {
 }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .question-composer { padding: 22px; background: var(--color-paper); gap: 16px; }
-h2 { font-size: 15px; font-weight: 600; }
-textarea { min-height: 112px; height: 112px; padding: 14px; font-size: 13px; border-color: var(--color-rule-2); background: white; }
-footer > span { font-size: 11px; }
-.submit-button { min-height: 36px; padding-inline: 14px; font-size: 12px; font-weight: 500; }
+h2 { font-size: 16px; font-weight: 600; }
+textarea { min-height: 112px; height: 112px; padding: 14px; font-size: 14px; border-color: var(--color-rule-2); background: white; }
+footer > span { font-size: 12px; }
+.submit-button { min-height: 36px; padding-inline: 14px; font-size: 13px; font-weight: 500; }
 </style>

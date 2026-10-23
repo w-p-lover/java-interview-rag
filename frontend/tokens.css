@@ -2,16 +2,16 @@
 :root {
   color-scheme: light;
 
-  --color-paper: #f6f7f8;
-  --color-paper-2: #f3f4f6;
+  --color-paper: #f2f4f7;
+  --color-paper-2: #eef1f5;
   --color-paper-3: #e9eaee;
   --color-surface: #ffffff;
   --color-ink: #202124;
   --color-ink-2: #42464d;
-  --color-muted: #737780;
-  --color-faint: #7c8089;
-  --color-rule: #e8e9ec;
-  --color-rule-2: #dcdfe4;
+  --color-muted: #626873;
+  --color-faint: #6c727d;
+  --color-rule: #dfe3e9;
+  --color-rule-2: #cfd5de;
   --color-accent: #202124;
   --color-accent-strong: #08090b;
   --color-accent-soft: #f1f2f4;
@@ -59,13 +59,13 @@
   --workspace-gutter: 2.25rem;
   --workspace-top: 2.25rem;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
   --text-base: 1rem;
   --text-md: 1.125rem;
   --text-lg: 1.0625rem;
   --text-xl: 1.75rem;
-  --text-2xl: 1.5625rem;
+  --text-2xl: 1.625rem;
   --text-3xl: 2rem;
   --text-display-s: 2.75rem;
   --text-display: 3.5rem;

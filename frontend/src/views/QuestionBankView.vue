@@ -190,14 +190,14 @@ function refresh(): void {
 .configuration { grid-template-columns: 1fr 1fr; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
 .source-field { grid-column: 1 / -1; }
 .configuration-actions { margin-left: 0; width: 100%; }
-.configuration-actions button { flex: 1; padding-inline: 8px; font-size: 12px; }
+.configuration-actions button { flex: 1; padding-inline: 8px; font-size: 13px; }
 .task-section { padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
-.task-main, .task-details { padding-right: 0; gap: 6px; font-size: 11px; }
+.task-main, .task-details { padding-right: 0; gap: 6px; font-size: 12px; }
 .task-main { flex-direction: column; align-items: start; }
 .resume-action { position: static; margin-top: 12px; }
 .questions-section { min-width: 0; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
 .filters { grid-template-columns: 1fr 1fr; gap: 14px; margin-block: 20px; }
-.section-heading h2 { font-size: 15px; }
+.section-heading h2 { font-size: 16px; }
 .session-actions { gap: 16px; }
 @media (max-width: 78rem) { .bank-layout { grid-template-columns: 1fr; } .bank-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); align-items: start; } .configuration { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 48rem) { .bank-sidebar { grid-template-columns: 1fr; } .questions-section, .configuration, .task-section { padding: 18px; } }

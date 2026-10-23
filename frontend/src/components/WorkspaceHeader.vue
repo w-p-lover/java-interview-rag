@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from "vue";
 import { Activity, BookOpen, BookOpenCheck, Database, FileUser, FlaskConical, ListChecks, MessageCircleQuestion, Search, Settings2 } from "@lucide/vue";
 
 import CommandPalette, { type WorkspaceCommand } from "@/components/CommandPalette.vue";
 
 const paletteOpen = shallowRef(false);
+const navigation = useTemplateRef<HTMLElement>("navigation");
+const indicator = shallowRef<{ width: string; height: string; transform: string } | null>(null);
+let navigationObserver: ResizeObserver | undefined;
+function updateIndicator(): void {
+  const link = navigation.value?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!link) { indicator.value = null; return; }
+  indicator.value = { width: `${link.offsetWidth}px`, height: `${link.offsetHeight}px`, transform: `translate(${link.offsetLeft}px, ${link.offsetTop}px)` };
+}
 const searchTrigger = useTemplateRef<HTMLButtonElement>("searchTrigger");
 
 const props = withDefaults(defineProps<{
@@ -12,6 +20,8 @@ const props = withDefaults(defineProps<{
 }>(), {
   mode: "knowledge",
 });
+
+watch(() => props.mode, async () => { await nextTick(); updateIndicator(); });
 
 const commands = computed<WorkspaceCommand[]>(() => {
   if (props.mode === "question-bank") {
@@ -105,10 +115,14 @@ function handlePaletteClose(): void {
 
 onMounted(() => {
   window.addEventListener("keydown", handleGlobalShortcut);
+  navigationObserver = new ResizeObserver(updateIndicator);
+  if (navigation.value) navigationObserver.observe(navigation.value);
+  updateIndicator();
 });
 
 onUnmounted(() => {
   window.removeEventListener("keydown", handleGlobalShortcut);
+  navigationObserver?.disconnect();
 });
 </script>
 
@@ -122,7 +136,8 @@ onUnmounted(() => {
         </span>
       </RouterLink>
 
-      <nav class="header-links" aria-label="工作台导航">
+      <nav ref="navigation" class="header-links" :class="{ 'has-indicator': indicator }" aria-label="工作台导航">
+        <span v-if="indicator" class="nav-indicator" :style="indicator" aria-hidden="true"></span>
         <RouterLink to="/" class="nav-link" aria-label="打开资料库">
           <Database :size="16" aria-hidden="true" />
           <span>资料库</span>
@@ -191,23 +206,26 @@ onUnmounted(() => {
 .header-inner { display: flex; flex-direction: column; height: 100%; padding: 0 4px; }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px; color: var(--color-ink); text-decoration: none; }
 .brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 8px; color: white; background: #202124; font: 700 13px var(--font-mono); }
-.brand strong { font-size: 15px; font-weight: 650; }
-.header-links { display: flex; flex: 1; order: 2; flex-direction: column; gap: 6px; min-height: 0; margin-top: 22px; overflow-y: auto; }
-.nav-link { display: flex; align-items: center; flex-shrink: 0; gap: 12px; min-height: 42px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; color: #575c65; font-size: 13px; text-decoration: none; white-space: nowrap; transition: background 180ms, box-shadow 180ms; }
+.brand strong { font-size: 16px; font-weight: 650; }
+.header-links { position: relative; isolation: isolate; display: flex; flex: 1; order: 2; flex-direction: column; gap: 6px; min-height: 0; margin-top: 22px; overflow-y: auto; }
+.nav-link { position: relative; z-index: 1; display: flex; align-items: center; flex-shrink: 0; gap: 12px; min-height: 42px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; color: #575c65; font-size: 14px; text-decoration: none; white-space: nowrap; transition: background 180ms, box-shadow 180ms; }
 .nav-link svg { flex-shrink: 0; transition: transform 180ms var(--ease-out); }
-.nav-link:nth-child(1) svg { color: #8a68cb; }
-.nav-link:nth-child(2) svg { color: #2097a9; }
-.nav-link:nth-child(3) svg { color: #5488cc; }
-.nav-link:nth-child(4) svg { color: #bd8639; }
-.nav-link:nth-child(5) svg { color: #43987c; }
-.nav-link:nth-child(6) svg { color: #b77991; }
+.nav-link:nth-of-type(1) svg { color: #7953bf; }
+.nav-link:nth-of-type(2) svg { color: #16899a; }
+.nav-link:nth-of-type(3) svg { color: #3779c3; }
+.nav-link:nth-of-type(4) svg { color: #ad7526; }
+.nav-link:nth-of-type(5) svg { color: #28876a; }
+.nav-link:nth-of-type(6) svg { color: #a65c7e; }
 .nav-secondary-start { margin-top: 32px; border-top-color: var(--color-rule); padding-top: 18px; min-height: 58px; }
 .nav-link.router-link-exact-active, .nav-link[aria-current="page"] { background: white; border-color: var(--color-rule); color: var(--color-ink); box-shadow: 0 2px 4px #20212404; font-weight: 600; }
-.nav-link:hover { background: #eceef1; }
+.nav-link:hover { background: #e7eaf0; }
 .nav-link:hover svg { transform: translateX(2px); }
-.search-trigger { display: flex; align-items: center; gap: 10px; order: 1; min-height: 38px; margin-top: 24px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-muted); text-align: left; font-size: 13px; }
+.search-trigger { display: flex; align-items: center; gap: 10px; order: 1; min-height: 38px; margin-top: 24px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-muted); text-align: left; font-size: 14px; }
 .search-trigger:hover { border-color: var(--color-rule); background: white; }
 .search-trigger kbd { margin-left: auto; padding: 0 5px; border: 1px solid #e3e5e9; border-radius: 4px; font: 10px var(--font-body); background: #edeef1; }
+.nav-indicator { position: absolute; left: 0; top: 0; pointer-events: none; border: 1px solid var(--color-rule-2); border-radius: 8px; background: white; transition: transform 260ms var(--ease-out), width 260ms var(--ease-out), height 260ms var(--ease-out); }
+.has-indicator .nav-link[aria-current="page"] { background: transparent; border-color: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .nav-indicator, .nav-link, .nav-link svg { transition: none; } }
 @media (max-width: 60rem) {
  .workspace-header { position: relative; top: 0; height: auto; min-height: 0; margin-bottom: 12px; }
  .header-inner { display: grid; grid-template-columns: 1fr auto; padding: 0 4px; }
@@ -218,5 +236,5 @@ onUnmounted(() => {
  .nav-link { min-height: 40px; padding: 8px 12px; gap: 8px; }
  .nav-secondary-start { margin: 0 0 0 12px; border-top-color: transparent; border-left-color: var(--color-rule); }
 }
-@media (max-width: 40rem) { .workspace-header { padding: 8px 12px 0; } .search-trigger kbd { display: none; } .brand strong { font-size: 14px; } }
+@media (max-width: 40rem) { .workspace-header { padding: 8px 12px 0; } .search-trigger kbd { display: none; } .brand strong { font-size: 15px; } }
 </style>

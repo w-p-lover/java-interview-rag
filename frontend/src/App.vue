@@ -33,7 +33,7 @@ function focusWorkspace(): void {
 <style scoped>
 .app-shell { display: grid; grid-template-columns: var(--workspace-rail) minmax(0, 1fr); align-items: start; gap: 20px; max-width: 1560px; min-height: 100dvh; margin-inline: auto; padding: 24px; }
 .app-content { min-width: 0; min-height: calc(100dvh - 48px); border: 1px solid var(--color-rule); border-radius: 12px; background: white; box-shadow: 0 4px 24px #20212403; }
-.workspace-topbar { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 24px; border-bottom: 1px solid var(--color-rule); color: var(--color-muted); font-size: 12px; }
+.workspace-topbar { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 24px; border-bottom: 1px solid var(--color-rule); color: var(--color-muted); font-size: 13px; }
 .workspace-topbar > svg:first-child { color: var(--color-ink-2); }
 .workspace-topbar a { color: var(--color-muted); text-decoration: none; }
 .workspace-topbar > span:last-child { color: var(--color-ink); }
