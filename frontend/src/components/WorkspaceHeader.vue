@@ -87,7 +87,7 @@ function handleGlobalShortcut(event: KeyboardEvent): void {
 function handleSelect(command: WorkspaceCommand): void {
   const destination = document.getElementById(command.id);
   paletteOpen.value = false;
-  window.history.replaceState(null, "", `#${command.id}`);
+  window.history.replaceState(window.history.state, "", `#${command.id}`);
   window.requestAnimationFrame(() => {
     if (destination instanceof HTMLButtonElement) destination.click();
     else {
