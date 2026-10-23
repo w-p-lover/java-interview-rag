@@ -131,7 +131,7 @@ function chunkCountLabel(value: number | null): string {
     <header class="detail-header">
       <div>
         <span>来源详情</span>
-        <h2 id="document-detail-title">{{ source }}</h2>
+        <h2 id="document-detail-title" tabindex="-1">{{ source }}</h2>
       </div>
       <button
         class="icon-button"

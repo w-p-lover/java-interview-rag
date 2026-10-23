@@ -2,14 +2,14 @@
   {
     "date": "2026-10-23",
     "scope": "app",
-    "macrostructure": "Workbench",
+    "macrostructure": "Persistent workspace / master-detail reader / staged setup",
     "genre": "modern-minimal",
     "theme": "Neutral light with indigo actions",
     "designSystem": "DESIGN.md",
-    "enrichment": "none",
+    "enrichment": "Purposeful mode, drawer and primary-action motion",
     "nav": "N3",
     "footer": "none",
-    "brief": "统一现有学习工作区，精简辅助文案，保留表单与可访问名称"
+    "brief": "保留原有文案，重组资料浏览与导入抽屉、分步面试和持久导航；参考 useLayouts 与 RewampUI 的具体组件"
   },
   {
     "date": "2026-08-12",

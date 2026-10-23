@@ -13,7 +13,6 @@ import {
 import { computed, onMounted, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import {
   completeInterviewReviewTask,
   scheduleInterviewReviewTask,
@@ -142,7 +141,6 @@ onMounted(load);
 </script>
 
 <template>
-  <WorkspaceHeader mode="review" />
 
   <main id="main-content" class="review-center" tabindex="-1">
     <header class="review-heading">

@@ -3,7 +3,6 @@ import { computed, nextTick, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ArrowRight, Plus, RefreshCw, Shuffle, Sparkles, X } from "@lucide/vue";
 
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import QuestionBankEditor from "@/components/interview/QuestionBankEditor.vue";
 import QuestionBankList from "@/components/interview/QuestionBankList.vue";
 import QuestionBankTrainingPlan from "@/components/interview/QuestionBankTrainingPlan.vue";
@@ -92,7 +91,6 @@ function refresh(): void {
 </script>
 
 <template>
-  <WorkspaceHeader mode="question-bank" />
   <main id="main-content" class="question-bank" tabindex="-1">
     <header class="bank-heading"><h1>知识题库</h1><button type="button" class="icon-action" :disabled="busy || loading" aria-label="刷新题库" title="刷新题库" @click="refresh"><RefreshCw :size="19" aria-hidden="true" /></button></header>
 

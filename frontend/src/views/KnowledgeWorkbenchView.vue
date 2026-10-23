@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef } from "vue";
+import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from "vue";
+import { Plus, History, ArrowUpRight } from "@lucide/vue";
+import { useRouter } from "vue-router";
 
 import { cancelKnowledgeDocumentTask, getKnowledgeDocumentTask, getRecentKnowledgeDocumentTasks, submitKnowledgeDocumentTask, type KnowledgeDocumentTaskResponse, type MarkdownImportResponse } from "@/api/knowledge";
 import { resolveApiError } from "@/api/request";
 import ChunkLedger from "@/components/ChunkLedger.vue";
 import ImportPanel from "@/components/ImportPanel.vue";
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
-import KnowledgeFeatureDock from "@/components/knowledge/KnowledgeFeatureDock.vue";
+import KnowledgeLibraryWorkspace from "@/components/knowledge/KnowledgeLibraryWorkspace.vue";
+import WorkspaceDrawer from "@/components/WorkspaceDrawer.vue";
 import KnowledgeDocumentTaskPanel from "@/components/KnowledgeDocumentTaskPanel.vue";
 
 type WorkbenchState = "idle" | "loading" | "success" | "duplicate" | "error";
@@ -14,6 +16,13 @@ type WorkbenchState = "idle" | "loading" | "success" | "duplicate" | "error";
 interface ImportPayload {
   file: File;
   source: string;
+}
+
+const router = useRouter();
+const importOpen = shallowRef(false);
+const library = useTemplateRef<InstanceType<typeof KnowledgeLibraryWorkspace>>("library");
+function searchLibrary(query: string): void {
+  void router.push({ path: "/answer", query: { mode: "search", q: query } });
 }
 
 const state = shallowRef<WorkbenchState>("idle");
@@ -38,6 +47,7 @@ function updateRecentTask(updated: KnowledgeDocumentTaskResponse): void {
 
 function applyTerminalTask(updated: KnowledgeDocumentTaskResponse): void {
   if (updated.status === "SUCCEEDED") {
+    void library.value?.refresh();
     state.value = updated.imported ? "success" : "duplicate";
     result.value = {
       source: updated.source,
@@ -159,122 +169,55 @@ onMounted(() => void loadRecentTasks());
 </script>
 
 <template>
-  <WorkspaceHeader />
-
   <main id="main-content" class="workspace" tabindex="-1">
     <header class="page-heading">
-      <h1>资料库</h1>
-      <KnowledgeFeatureDock />
+      <div class="page-title"><h1>资料库</h1></div>
+      <button id="import-workbench" class="import-action shimmer-action" type="button" @click="importOpen = true"><Plus :size="17" aria-hidden="true" />导入资料</button>
     </header>
-
-    <section class="workbench-grid" aria-label="资料准备工作区">
-      <div id="import-workbench" class="workbench-pane" tabindex="-1">
-        <ImportPanel
-          :busy="state === 'loading'"
-          :error="error"
-          :status="state"
-          @reset="resetImportState"
-          @submit="handleImport"
-        />
-      </div>
-
-      <div id="import-result" class="workbench-pane" tabindex="-1">
+    <div class="library-toolbar">
+      <span class="current-view"><span aria-hidden="true"></span>全部资料</span>
+      <RouterLink to="/answer?mode=search">查找原文<ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
+      <button id="import-result" type="button" @click="importOpen = true"><History :size="16" aria-hidden="true" />导入任务<span v-if="recentTasks.length">{{ recentTasks.length }}</span></button>
+    </div>
+    <KnowledgeLibraryWorkspace ref="library" allow-import @import="importOpen = true" @search="searchLibrary" />
+    <WorkspaceDrawer :open="importOpen" title="导入资料" @close="importOpen = false">
+      <ImportPanel :busy="state === 'loading'" :error="error" :status="state" @reset="resetImportState" @submit="handleImport" />
+      <div class="import-outcome" aria-label="导入结果">
         <p v-if="historyError" class="history-error" role="alert">{{ historyError }}</p>
-        <section v-if="recentTasks.length" class="task-history" aria-labelledby="task-history-title">
-          <div class="task-history-heading">
-            <h2 id="task-history-title">最近资料任务</h2>
-          </div>
+        <details v-if="recentTasks.length" class="task-history">
+          <summary>最近资料任务 · {{ recentTasks.length }}</summary>
           <button v-for="item in recentTasks" :key="item.taskId" type="button" class="task-history-item" :class="{ 'is-selected': task?.taskId === item.taskId }" @click="selectRecentTask(item)">
-            <span>{{ item.operation === "IMPORT" ? "导入" : "重建" }} · {{ item.source }}</span>
-            <b>{{ item.status === "QUEUED" ? "排队中" : item.status === "RUNNING" ? "处理中" : item.status === "SUCCEEDED" ? "已完成" : item.status === "CANCELLED" ? "已取消" : "失败" }}</b>
+            <span>{{ item.operation === "IMPORT" ? "导入" : "重建" }} · {{ item.source }}</span><b>{{ item.status === "QUEUED" ? "排队中" : item.status === "RUNNING" ? "处理中" : item.status === "SUCCEEDED" ? "已完成" : item.status === "CANCELLED" ? "已取消" : "失败" }}</b>
           </button>
-        </section>
+        </details>
         <KnowledgeDocumentTaskPanel :task="task" :error="error" @cancel="cancelTask" />
-        <ChunkLedger :result="result" :state="state" />
+        <ChunkLedger v-if="state !== 'idle' || result" :result="result" :state="state" />
       </div>
-    </section>
-
+    </WorkspaceDrawer>
   </main>
 </template>
 
 <style scoped lang="scss">
-.workspace {
-  width: auto;
-  margin-left: var(--workspace-rail);
-  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
-}
-
-.page-heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin-bottom: var(--space-xl);
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.page-heading h1 {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--text-xl);
-  font-family: var(--font-display);
-  font-weight: 650;
-  letter-spacing: 0;
-  line-height: 1.2;
-}
-
-.workbench-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-lg);
-}
-
-.workbench-pane {
-  min-width: 0;
-  padding: var(--space-lg);
-  border: var(--rule-thin) solid var(--color-rule);
-  border-radius: var(--radius-surface);
-  background: var(--color-surface);
-  scroll-margin-top: calc(var(--space-3xl) + var(--space-md));
-}
-
-
-.history-error { margin: 0 0 var(--space-md); padding: var(--space-sm); border-radius: var(--radius-control); color: var(--color-error); background: var(--color-error-soft); font-size: var(--text-sm); }
-.task-history { display: grid; gap: var(--space-xs); margin-bottom: var(--space-md); padding: var(--space-md); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); background: var(--color-paper-2); }
-.task-history-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
-.task-history-heading h2 { margin: 0; font-size: var(--text-sm); }
-.task-history-heading span { color: var(--color-muted); font-size: var(--text-xs); }
-.task-history-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-width: 0; padding: var(--space-xs) var(--space-sm); border: 0; border-top: var(--rule-thin) solid var(--color-rule); color: var(--color-ink-2); background: transparent; text-align: left; font-size: var(--text-xs); }
+.workspace { margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl); }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-xl); }
+.page-title { display: flex; align-items: center; gap: var(--space-md); }
+.page-title h1 { margin: 0; font-size: var(--text-2xl); font-weight: 650; }
+.page-title > span { border-left: 1px solid var(--color-rule); padding-left: var(--space-md); color: var(--color-muted); font-size: var(--text-xs); }
+.import-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 2.5rem; padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-control); color: var(--color-accent-ink); background: var(--color-accent); font-weight: 600; white-space: nowrap; }
+.library-toolbar { display: flex; align-items: center; gap: var(--space-lg); margin-bottom: var(--space-md); min-height: 2.75rem; }
+.library-toolbar a, .library-toolbar button, .current-view { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.75rem; color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; }
+.library-toolbar button { padding: 0; border: 0; background: transparent; }
+.library-toolbar a { margin-left: auto; }
+.current-view { color: var(--color-ink); font-weight: 600; }
+.current-view > span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+.import-outcome { margin-top: var(--space-xl); }
+.history-error { color: var(--color-error); font-size: var(--text-sm); }
+.task-history { margin-bottom: var(--space-lg); }
+.task-history summary { cursor: pointer; font-weight: 600; padding-bottom: var(--space-sm); }
+.task-history-item { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); width: 100%; min-width: 0; min-height: 2.75rem; padding: var(--space-xs); border: 0; border-top: 1px solid var(--color-rule); background: transparent; text-align: left; font-size: var(--text-xs); }
 .task-history-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-history-item b { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; }
+.task-history-item b { flex-shrink: 0; font-weight: 500; }
 .task-history-item.is-selected { color: var(--color-accent); background: var(--color-accent-soft); }
-
-@media (max-width: 52rem) {
-  .workbench-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 68rem) {
-  .workspace {
-    margin-left: 0;
-  }
-}
-
-@media (max-width: 39.99rem) {
-  .workspace {
-    width: calc(100% - (var(--space-md) * 2));
-    margin-inline: auto;
-    padding-inline: 0;
-    padding-block: var(--space-lg) var(--space-xl);
-  }
-
-  .workbench-grid {
-    padding: 0;
-  }
-
-}
+@media (max-width: 68rem) { .workspace { margin-left: 0; } }
+@media (max-width: 42rem) { .workspace { padding: var(--space-lg) var(--space-md); } .page-title > span { display: none; } .library-toolbar { gap: var(--space-md); } .import-action { min-height: 2.75rem; } }
 </style>

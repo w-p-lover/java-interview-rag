@@ -19,7 +19,6 @@ import InterviewReviewPathPanel from "@/components/interview/InterviewReviewPath
 import InterviewReviewTaskPanel from "@/components/interview/InterviewReviewTaskPanel.vue";
 import InterviewSessionBar from "@/components/interview/InterviewSessionBar.vue";
 import InterviewSetupForm from "@/components/interview/InterviewSetupForm.vue";
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import { useInterviewSession } from "@/composables/useInterviewSession";
 
 const {
@@ -166,7 +165,6 @@ function handleAssistantScheduled(): void {
 </script>
 
 <template>
-  <WorkspaceHeader mode="interview" />
 
   <main id="main-content" class="interview-workspace" tabindex="-1">
     <p v-if="error" class="error-banner" role="alert">{{ error }}</p>

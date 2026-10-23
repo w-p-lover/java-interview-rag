@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, shallowRef } from "vue";
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import { createKnowledgeReviewTaskFromFeedback, createRagEvaluationCandidate, evaluateRagEvaluationCandidate, getKnowledgeAnswerFeedback, getKnowledgeAnswerFeedbackDiagnosis, getRagEvaluationCandidates, reviewKnowledgeAnswerFeedback, reviewRagEvaluationCandidate, type KnowledgeAnswerFeedback, type KnowledgeFeedbackDiagnosis, type RagEvaluationCandidate, type RagEvaluationCandidateResult } from "@/api/knowledge";
 import { resolveApiError } from "@/api/request";
 
@@ -94,7 +93,6 @@ onMounted(() => { void load(); void loadCandidates(); });
 </script>
 
 <template>
-  <WorkspaceHeader mode="observability" />
   <main class="feedback-workspace" tabindex="-1">
     <header class="feedback-heading">
       <div><span>RAG 质量闭环</span><h1>回答反馈审阅</h1></div>

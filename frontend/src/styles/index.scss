@@ -117,3 +117,13 @@ h1 { font-weight: 650; }
 @media (max-width: 42rem) {
   :root { --workspace-gutter: 1rem; --workspace-top: 1.5rem; }
 }
+
+/* 参考 RewampUI 的掠光反馈，仅用于主要操作；不依赖动画库。 */
+.shimmer-action { position: relative; isolation: isolate; overflow: hidden; transition: transform 180ms var(--ease-out), background-color 180ms var(--ease-out); }
+.shimmer-action::after { content: ""; position: absolute; inset: -60% auto -60% -65%; width: 38%; pointer-events: none; background: linear-gradient(105deg, transparent, oklch(100% 0 0 / .24), transparent); transform: translateX(-150%) rotate(15deg); animation: action-shimmer 6s var(--ease-out) infinite; }
+.shimmer-action:disabled::after { display: none; }
+.shimmer-action:hover:not(:disabled) { transform: translateY(-1px); }
+.shimmer-action:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.shimmer-action:active:not(:disabled)::after { animation-duration: 1.2s; }
+@keyframes action-shimmer { 0%, 72% { transform: translateX(-150%) rotate(15deg); } 100% { transform: translateX(650%) rotate(15deg); } }
+@media (prefers-reduced-motion: reduce) { .shimmer-action::after { display: none; } .shimmer-action { transition: none; transform: none !important; } }

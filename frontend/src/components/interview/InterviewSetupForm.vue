@@ -2,13 +2,11 @@
 import {
   BriefcaseBusiness,
   CheckCircle2,
-  Circle,
   FlaskConical,
   Play,
-  ShieldCheck,
   SlidersHorizontal,
 } from "@lucide/vue";
-import { computed, onMounted, reactive, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, shallowRef, watch } from "vue";
 
 import type {
   InterviewQuestionDraftPayload,
@@ -32,6 +30,14 @@ import {
   INTERVIEW_DEMO_RESUME,
   INTERVIEW_DEMO_TARGET_ROLE,
 } from "@/data/interviewDemo";
+
+const setupStep = shallowRef<"materials" | "settings">("materials");
+async function changeStep(step: "materials" | "settings"): Promise<void> {
+  setupStep.value = step;
+  await nextTick();
+  document.getElementById("interview-setup")?.scrollIntoView({ block: "start" });
+  document.getElementById(step === "materials" ? "materials-title" : "settings-title")?.focus({ preventScroll: true });
+}
 
 const props = defineProps<{
   busy: boolean;
@@ -143,6 +149,10 @@ watch(
 );
 
 function handleSubmit(): void {
+  if (setupStep.value === "materials") {
+    void changeStep("settings");
+    return;
+  }
   if (!canStart.value || interactionBusy.value) {
     return;
   }
@@ -216,10 +226,32 @@ onMounted(async () => {
   <form class="setup" @submit.prevent="handleSubmit">
     <p v-if="draftError" class="draft-error" role="alert">{{ draftError }}</p>
     <template v-if="!questionGeneration || !interviewPreparation">
-      <header class="setup-heading">
-      <div class="heading-copy">
-        <h1>面试训练</h1>
-      </div>
+      <header class="setup-heading"><h1>面试训练</h1>
+      <nav class="setup-steps" aria-label="面试准备步骤">
+        <button type="button" :aria-current="setupStep === 'materials' ? 'step' : undefined" :disabled="interactionBusy" @click="changeStep('materials')"><span><CheckCircle2 v-if="canStart" :size="16" aria-hidden="true" /><template v-else>1</template></span>准备材料</button>
+        <i aria-hidden="true"></i>
+        <button type="button" :aria-current="setupStep === 'settings' ? 'step' : undefined" :disabled="interactionBusy" @click="changeStep('settings')"><span>2</span>本场设置</button>
+        <i aria-hidden="true"></i><span class="pending-step"><span>3</span>确认题目</span>
+      </nav>
+      </header>
+
+      <div class="setup-layout">
+      <section v-show="setupStep === 'materials'" class="materials" aria-labelledby="materials-title">
+        <div class="section-heading-row">
+          <div class="section-heading">
+            <BriefcaseBusiness :size="18" aria-hidden="true" />
+            <h2 id="materials-title" tabindex="-1">面试材料</h2>
+          </div>
+          <button
+            type="button"
+            class="demo-action"
+            :disabled="interactionBusy"
+            @click="loadDemoMaterials"
+          >
+            <FlaskConical :size="16" aria-hidden="true" />
+            <span>{{ demoLoaded ? "演示资料已加载" : "加载脱敏演示资料" }}</span>
+          </button>
+        </div>
 
       <label class="role-field">
         <span>目标岗位</span>
@@ -233,30 +265,12 @@ onMounted(async () => {
           placeholder="例如：Java AI 应用开发工程师"
         />
       </label>
-      </header>
-
-      <div class="setup-layout">
-      <section class="materials" aria-labelledby="materials-title">
-        <div class="section-heading-row">
-          <div class="section-heading">
-            <BriefcaseBusiness :size="18" aria-hidden="true" />
-            <h2 id="materials-title">面试材料</h2>
-          </div>
-          <button
-            type="button"
-            class="demo-action"
-            :disabled="interactionBusy"
-            @click="loadDemoMaterials"
-          >
-            <FlaskConical :size="16" aria-hidden="true" />
-            <span>{{ demoLoaded ? "演示资料已加载" : "加载脱敏演示资料" }}</span>
-          </button>
-        </div>
 
         <p v-if="demoLoaded" class="demo-note" role="status">
           已填入虚构的简历和岗位描述；点击“检查简历证据”后可继续体验岗位匹配、表达教练和项目深挖。
         </p>
 
+        <div class="material-files">
         <InterviewTextFileField
           v-model="form.resumeText"
           input-id="resume"
@@ -277,6 +291,8 @@ onMounted(async () => {
           placeholder="粘贴岗位要求，让题目更贴近目标岗位。"
           :busy="interactionBusy"
         />
+
+        </div>
 
         <details class="preparation-tools">
           <summary>简历分析与项目深挖</summary>
@@ -312,12 +328,13 @@ onMounted(async () => {
             />
           </div>
         </details>
+        <div class="step-actions"><button type="button" class="shimmer-action" :disabled="interactionBusy" @click="changeStep('settings')">本场设置 →</button></div>
       </section>
 
-      <aside class="settings" aria-labelledby="settings-title">
+      <aside v-show="setupStep === 'settings'" class="settings" aria-labelledby="settings-title">
         <div class="settings-heading">
           <SlidersHorizontal :size="18" aria-hidden="true" />
-          <h2 id="settings-title">本场设置</h2>
+          <h2 id="settings-title" tabindex="-1">本场设置</h2>
         </div>
 
         <div class="count-grid">
@@ -375,43 +392,12 @@ onMounted(async () => {
           分析成功结果与本场会话都会关联该版本；简历正文仍以当前输入框为准。
         </p>
 
-        <dl class="material-state">
-          <div>
-            <dt>目标岗位</dt>
-            <dd :class="{ ready: form.targetRole.trim() }">
-              <CheckCircle2 v-if="form.targetRole.trim()" :size="15" aria-hidden="true" />
-              <Circle v-else :size="15" aria-hidden="true" />
-              {{ form.targetRole.trim() ? "已填写" : "待填写" }}
-            </dd>
-          </div>
-          <div>
-            <dt>简历</dt>
-            <dd :class="{ ready: form.resumeText.trim() }">
-              <CheckCircle2 v-if="form.resumeText.trim()" :size="15" aria-hidden="true" />
-              <Circle v-else :size="15" aria-hidden="true" />
-              {{ form.resumeText.trim() ? "已准备" : "待上传" }}
-            </dd>
-          </div>
-          <div>
-            <dt>岗位描述</dt>
-            <dd :class="{ ready: form.jobDescription.trim() }">
-              <CheckCircle2 v-if="form.jobDescription.trim()" :size="15" aria-hidden="true" />
-              <Circle v-else :size="15" aria-hidden="true" />
-              {{ form.jobDescription.trim() ? "已准备" : "可选" }}
-            </dd>
-          </div>
-          <div>
-            <dt>简历检查</dt>
-            <dd :class="{ ready: auditResult && !auditStale }">
-              <ShieldCheck v-if="auditResult && !auditStale" :size="15" aria-hidden="true" />
-              <Circle v-else :size="15" aria-hidden="true" />
-              {{ auditResult ? (auditStale ? "待更新" : "已检查") : "可选" }}
-            </dd>
-          </div>
-        </dl>
+        <div class="setup-summary"><span>目标岗位</span><strong>{{ form.targetRole || '尚未填写' }}</strong><span>面试材料</span><strong>{{ form.resumeText.trim() ? '简历已准备' : '缺少简历' }}{{ form.jobDescription.trim() ? ' · 含岗位描述' : '' }}</strong></div>
+        <button type="button" class="back-to-materials" :disabled="interactionBusy" @click="changeStep('materials')">← 返回调整材料</button>
 
         <button
           type="submit"
+          class="shimmer-action"
           :class="{ ready: canStart }"
           :disabled="interactionBusy || !canStart"
         >
@@ -770,4 +756,32 @@ button.ready {
 .preparation-tools { border-top: var(--rule-thin) solid var(--color-rule); padding-top: var(--space-md); }
 .preparation-tools summary { min-height: 2.75rem; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
 .preparation-tools-content { display: grid; gap: var(--space-lg); padding-top: var(--space-sm); }
+.setup-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); flex-wrap: wrap; }
+.setup-heading h1 { margin: 0; }
+.setup { width: 100%; max-width: 58rem; margin-inline: auto; scroll-margin-top: var(--space-lg); }
+.setup-steps { display: flex; align-items: center; justify-content: center; gap: var(--space-md); padding: var(--space-sm) 0; }
+.setup-steps button, .pending-step { display: inline-flex; align-items: center; gap: var(--space-xs); padding: 0; border: 0; color: var(--color-muted); background: transparent; font-size: var(--text-sm); white-space: nowrap; }
+.setup-steps button > span, .pending-step > span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--color-rule-2); border-radius: 50%; font-size: var(--text-xs); }
+.setup-steps button[aria-current="step"] { color: var(--color-accent); }
+.setup-steps button[aria-current="step"] > span { background: var(--color-accent); border-color: var(--color-accent); color: white; }
+.setup-steps > i { width: var(--space-xl); height: 1px; background: var(--color-rule-2); }
+.pending-step { opacity: .65; }
+.setup-layout { display: block; }
+.materials, .settings { padding: var(--space-xl); gap: var(--space-lg); animation: setup-reveal 180ms var(--ease-out); }
+.settings { width: 100%; position: static; max-width: 42rem; margin-inline: auto; }
+.materials .role-field { max-width: none; margin-bottom: var(--space-xs); }
+.role-field input { min-height: 2.75rem; }
+.step-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-md); border-top: 1px solid var(--color-rule); padding-top: var(--space-lg); }
+.step-actions > span { color: var(--color-muted); font-size: var(--text-xs); }
+.step-actions button { flex-shrink: 0; }
+.setup-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-lg); row-gap: var(--space-xs); padding: var(--space-md); border-radius: var(--radius-control); background: var(--color-paper); font-size: var(--text-sm); }
+.setup-summary > span { color: var(--color-muted); }
+.setup-summary strong { font-weight: 500; }
+.back-to-materials { width: fit-content; padding: 0; color: var(--color-muted); background: transparent; font-weight: 400; }
+.material-files { display: grid; gap: var(--space-lg); min-width: 0; align-items: start; }
+@media (min-width: 75rem) { .material-files { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@keyframes setup-reveal { from { opacity: .5; transform: translateY(6px); } }
+@media (max-width: 68rem) { .setup { scroll-margin-top: 10rem; } }
+@media (max-width: 42rem) { .setup-steps { gap: var(--space-xs); justify-content: space-between; } .setup-steps > i { width: var(--space-md); } .setup-steps button, .pending-step { gap: var(--space-2xs); font-size: var(--text-xs); } .materials, .settings { padding: var(--space-lg) var(--space-md); } }
+@media (prefers-reduced-motion: reduce) { .materials, .settings { animation: none; } }
 </style>

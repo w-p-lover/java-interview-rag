@@ -2,7 +2,6 @@
 import { shallowRef, useTemplateRef } from "vue";
 import { RefreshCw } from "@lucide/vue";
 
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import ResumeRecordList from "@/components/resume/ResumeRecordList.vue";
 import ResumeFactComparison from "@/components/resume/ResumeFactComparison.vue";
 import ResumeUploadForm from "@/components/resume/ResumeUploadForm.vue";
@@ -29,7 +28,6 @@ function select(id: string): void {
 </script>
 
 <template>
-  <WorkspaceHeader mode="resumes" />
   <main id="main-content" class="resume-center" tabindex="-1">
     <header class="page-heading">
       <h1>简历中心</h1>

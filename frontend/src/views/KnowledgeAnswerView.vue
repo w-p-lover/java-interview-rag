@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef } from "vue";
-import { FileSearch, LibraryBig, MessageCircleQuestion } from "@lucide/vue";
+import { FileSearch, LibraryBig, MessageCircleQuestion, ListChecks } from "@lucide/vue";
 import { useRoute } from "vue-router";
 
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import KnowledgeAnswerPanel from "@/components/knowledge/KnowledgeAnswerPanel.vue";
-import KnowledgeCatalogPanel from "@/components/knowledge/KnowledgeCatalogPanel.vue";
-import KnowledgeDocumentDetailPanel from "@/components/knowledge/KnowledgeDocumentDetailPanel.vue";
+import KnowledgeLibraryWorkspace from "@/components/knowledge/KnowledgeLibraryWorkspace.vue";
 import KnowledgeQuestionComposer from "@/components/knowledge/KnowledgeQuestionComposer.vue";
 import KnowledgeSearchPanel from "@/components/knowledge/KnowledgeSearchPanel.vue";
 import {
@@ -17,7 +15,6 @@ import {
   KNOWLEDGE_SEARCH_MAX_LENGTH,
   useKnowledgeSearch,
 } from "@/composables/useKnowledgeSearch";
-import { useKnowledgeCatalog } from "@/composables/useKnowledgeCatalog";
 import { completeKnowledgeReviewTask, createKnowledgeReviewTask, getKnowledgeReviewAttempts, getKnowledgeReviewPath, getKnowledgeReviewTasks, scheduleKnowledgeReviewTask, submitKnowledgeReviewAttempt, type KnowledgeAnswerClaimEvidence, type KnowledgeReviewAttempt, type KnowledgeReviewPathResult, type KnowledgeReviewTask } from "@/api/knowledge";
 import KnowledgeReviewTaskList from "@/components/knowledge/KnowledgeReviewTaskList.vue";
 
@@ -57,39 +54,9 @@ const {
   search,
   clear: clearSearch,
 } = useKnowledgeSearch();
-const {
-  result: catalogResult,
-  loading: catalogLoading,
-  error: catalogError,
-  selectedSource,
-  details: documentDetails,
-  detailsLoading,
-  detailsError,
-  deleting: documentDeleting,
-  deleteError: documentDeleteError,
-  rebuilding: documentRebuilding,
-  rebuildError,
-  notice: catalogNotice,
-  consistency: catalogConsistency,
-  consistencyLoading: catalogConsistencyLoading,
-  consistencyError: catalogConsistencyError,
-  refresh: refreshCatalog,
-  selectDocument,
-  closeDetails,
-  retryDetails,
-  inspectSelectedDocumentConsistency,
-  deleteSelectedDocument,
-  rebuildSelectedDocument,
-  rollbackSelectedDocument,
-  repairSelectedDocumentIndex,
-} = useKnowledgeCatalog();
-
-const activeError = computed(() => {
-  if (activeMode.value === "catalog") {
-    return catalogError.value;
-  }
-  return activeMode.value === "answer" ? error.value : searchError.value;
-});
+const reviewOpen = shallowRef(Boolean(highlightedReviewTaskId.value));
+if (typeof route.query.q === "string") query.value = route.query.q.slice(0, KNOWLEDGE_SEARCH_MAX_LENGTH);
+const activeError = computed(() => activeMode.value === "catalog" ? "" : activeMode.value === "answer" ? error.value : searchError.value);
 
 function handleSubmit(): void {
   void submit();
@@ -99,18 +66,28 @@ function handleSearch(): void {
   void search();
 }
 
+let pendingComposerFocus = false;
+function focusComposer(): void {
+  if (!pendingComposerFocus) return;
+  document.getElementById("knowledge-question-input")?.focus();
+  pendingComposerFocus = false;
+}
+
 function handleAskFromSearch(searchQuery: string): void {
+  pendingComposerFocus = true;
   clear();
   question.value = searchQuery;
   activeMode.value = "answer";
 }
 
 async function handleSearchFromOutline(searchQuery: string): Promise<void> {
+  const alreadySearching = activeMode.value === "search";
+  pendingComposerFocus = true;
   clearSearch();
   query.value = searchQuery;
   activeMode.value = "search";
   await nextTick();
-  document.getElementById("knowledge-question-input")?.focus();
+  if (alreadySearching) focusComposer();
 }
 
 async function handleAddReview(claim: KnowledgeAnswerClaimEvidence): Promise<void> {
@@ -157,18 +134,20 @@ onMounted(async () => {
     reviewTasks.value = await getKnowledgeReviewTasks();
     reviewPath.value = await getKnowledgeReviewPath();
     await nextTick();
-    focusReviewTask(highlightedReviewTaskId.value);
+    await focusReviewTask(highlightedReviewTaskId.value);
   }
   catch (error) { reviewError.value = error instanceof Error ? error.message : "复习任务加载失败"; }
 });
 
-function focusReviewTask(taskId: string): void {
+async function focusReviewTask(taskId: string): Promise<void> {
   if (!taskId) {
     return;
   }
+  reviewOpen.value = true;
+  await nextTick();
   const target = document.getElementById(`knowledge-review-task-${taskId}`)
     ?? document.getElementById("knowledge-review-tasks");
-  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  target?.scrollIntoView({ block: "start" });
   target?.focus({ preventScroll: true });
 }
 
@@ -176,14 +155,13 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
 </script>
 
 <template>
-  <WorkspaceHeader mode="answer" />
 
   <main id="main-content" class="answer-workspace" tabindex="-1">
     <header class="answer-heading">
       <h1>知识问答</h1>
     </header>
 
-    <div class="mode-switch" role="group" aria-label="资料使用方式">
+    <div class="mode-switch" :style="{ '--mode-index': activeMode === 'catalog' ? 0 : activeMode === 'search' ? 1 : 2 }" role="group" aria-label="资料使用方式">
       <button
         type="button"
         :aria-pressed="activeMode === 'catalog'"
@@ -214,58 +192,12 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
     </div>
 
     <p v-if="activeError" class="error-banner" role="alert">{{ activeError }}</p>
-    <p v-if="reviewError" class="error-banner" role="alert">{{ reviewError }}</p>
 
-    <KnowledgeReviewTaskList
-      :tasks="reviewTasks"
-      :attempts-by-task-id="reviewAttempts"
-      :review-path="reviewPath"
-      :highlighted-task-id="highlightedReviewTaskId"
-      @complete="handleCompleteReview"
-      @schedule="handleScheduleReview"
-      @submit="handleSubmitReview"
-    />
+    <Transition name="workspace-mode" mode="out-in" @after-enter="focusComposer">
+    <KeepAlive include="KnowledgeLibraryWorkspace" :max="1">
+    <KnowledgeLibraryWorkspace v-if="activeMode === 'catalog'" @search="handleSearchFromOutline" />
 
-    <div v-if="activeMode === 'catalog'" class="catalog-workspace">
-      <KnowledgeCatalogPanel
-        :loading="catalogLoading"
-        :failed="Boolean(catalogError)"
-        :documents="catalogResult?.documents ?? []"
-        :selected-source="selectedSource"
-        :notice="catalogNotice"
-        :busy="documentDeleting || documentRebuilding"
-        @refresh="refreshCatalog"
-        @select="selectDocument"
-      />
-      <KnowledgeDocumentDetailPanel
-        v-if="selectedSource"
-        :source="selectedSource"
-        :details="documentDetails"
-        :loading="detailsLoading"
-        :error="detailsError"
-        :deleting="documentDeleting"
-        :delete-error="documentDeleteError"
-        :rebuilding="documentRebuilding"
-        :rebuild-error="rebuildError"
-        :consistency="catalogConsistency"
-        :consistency-loading="catalogConsistencyLoading"
-        :consistency-error="catalogConsistencyError"
-        @close="closeDetails"
-        @retry="retryDetails"
-        @retire="deleteSelectedDocument"
-        @rebuild="rebuildSelectedDocument"
-        @rollback="rollbackSelectedDocument"
-        @repair="repairSelectedDocumentIndex"
-        @inspect-consistency="inspectSelectedDocumentConsistency"
-        @search="handleSearchFromOutline"
-      />
-      <section v-else class="detail-placeholder" aria-labelledby="detail-placeholder-title">
-        <LibraryBig :size="28" aria-hidden="true" />
-        <h2 id="detail-placeholder-title">选择资料查看详情</h2>
-      </section>
-    </div>
-
-    <div v-else-if="activeMode === 'answer'" class="answer-grid">
+    <div v-else-if="activeMode === 'answer'" class="answer-grid" :key="activeMode">
       <KnowledgeQuestionComposer
         v-model="question"
         :busy="loading"
@@ -285,7 +217,7 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
       />
     </div>
 
-    <div v-else class="answer-grid">
+    <div v-else class="answer-grid" :key="activeMode">
       <KnowledgeQuestionComposer
         v-model="query"
         mode="search"
@@ -302,6 +234,24 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
         @ask="handleAskFromSearch"
       />
     </div>
+    </KeepAlive>
+    </Transition>
+    <p v-if="reviewError" class="review-error" role="alert">{{ reviewError }}</p>
+    <details v-if="reviewTasks.length" :open="reviewOpen" class="answer-reviews" @toggle="reviewOpen = ($event.target as HTMLDetailsElement).open">
+      <summary><ListChecks :size="16" aria-hidden="true" />知识复习 · {{ reviewTasks.length }}</summary>
+    <KnowledgeReviewTaskList
+      :tasks="reviewTasks"
+      :attempts-by-task-id="reviewAttempts"
+      :review-path="reviewPath"
+      :highlighted-task-id="highlightedReviewTaskId"
+      @complete="handleCompleteReview"
+      @schedule="handleScheduleReview"
+      @submit="handleSubmitReview"
+    />
+
+    </details>
+
+
   </main>
 </template>
 
@@ -337,13 +287,17 @@ h1 {
 }
 
 .mode-switch {
-  display: inline-flex;
-  width: fit-content;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  width: min(26rem, 100%);
   margin-bottom: var(--space-lg);
-  padding: 0;
-  gap: var(--space-xs);
-  border-bottom: var(--rule-thin) solid var(--color-rule);
-  background: transparent;
+  padding: var(--space-2xs);
+  gap: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  background: var(--color-paper-2);
 }
 
 .mode-switch button {
@@ -354,7 +308,7 @@ h1 {
   min-height: 2.75rem;
   padding-inline: var(--space-md);
   border: 0;
-  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  border-radius: 999px;
   color: var(--color-muted);
   background: transparent;
   font: inherit;
@@ -364,8 +318,7 @@ h1 {
 
 .mode-switch button.is-active {
   color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 -2px var(--color-accent);
+  background: transparent;
 }
 
 .mode-switch button:focus-visible {
@@ -391,48 +344,6 @@ h1 {
 }
 
 
-.catalog-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: start;
-  gap: var(--space-lg);
-  min-width: 0;
-}
-
-.detail-placeholder {
-  display: flex;
-  min-height: 24rem;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-md);
-  padding: var(--space-xl);
-  flex-direction: column;
-  border: var(--rule-thin) dashed var(--color-rule-2);
-  border-radius: var(--radius-surface);
-  background: var(--color-surface);
-  color: var(--color-muted);
-}
-
-.detail-placeholder > div {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.detail-placeholder h2,
-.detail-placeholder p {
-  margin: 0;
-}
-
-.detail-placeholder h2 {
-  color: var(--color-ink);
-  font-size: var(--text-base);
-}
-
-.detail-placeholder p {
-  max-width: 42ch;
-  font-size: var(--text-sm);
-}
-
 @media (max-width: 68rem) {
   .answer-workspace {
     margin-left: 0;
@@ -451,13 +362,6 @@ h1 {
     gap: var(--space-xl);
   }
 
-  .catalog-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .detail-placeholder {
-    min-height: 16rem;
-  }
 }
 
 @media (max-width: 40rem) {
@@ -489,4 +393,13 @@ h1 {
     background: var(--color-paper-3);
   }
 }
+.answer-reviews { margin-top: var(--space-xl); border-top: 1px solid var(--color-rule); padding-top: var(--space-md); }
+.answer-reviews summary { display: flex; align-items: center; gap: var(--space-xs); width: fit-content; min-height: 2.75rem; color: var(--color-muted); cursor: pointer; }
+.workspace-mode-enter-active, .workspace-mode-leave-active { transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.workspace-mode-enter-from { opacity: 0; transform: translateY(6px); }
+.workspace-mode-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .workspace-mode-enter-active, .workspace-mode-leave-active { transition: none; } .workspace-mode-enter-from { transform: none; } }
+.review-error { color: var(--color-error); font-size: var(--text-xs); margin-top: var(--space-lg); }
+.mode-switch::before { content: ""; position: absolute; z-index: -1; inset: var(--space-2xs) auto var(--space-2xs) var(--space-2xs); width: calc((100% - var(--space-2xs) * 2) / 3); border: 1px solid var(--color-rule); border-radius: 999px; background: var(--color-surface); transform: translateX(calc(var(--mode-index) * 100%)); transition: transform 220ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .mode-switch::before { transition: none; } }
 </style>

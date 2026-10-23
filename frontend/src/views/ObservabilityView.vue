@@ -2,7 +2,6 @@
 import { Activity, AlertTriangle, RefreshCw, Timer, Wifi } from "@lucide/vue";
 import { computed } from "vue";
 
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import type { RetrievalChannelMetric } from "@/api/observability";
 import { useObservability } from "@/composables/useObservability";
 
@@ -52,7 +51,6 @@ function formatTime(value: string): string {
 </script>
 
 <template>
-  <WorkspaceHeader mode="observability" />
   <main id="observability-overview" class="observability-workspace" tabindex="-1">
     <header class="observability-heading">
       <div>

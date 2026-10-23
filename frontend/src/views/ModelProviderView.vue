@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import WorkspaceHeader from "@/components/WorkspaceHeader.vue";
 import ModelProviderPanel from "@/components/model-provider/ModelProviderPanel.vue";
 </script>
 
 <template>
-  <WorkspaceHeader mode="model-providers" />
   <main class="provider-workspace">
     <ModelProviderPanel />
   </main>

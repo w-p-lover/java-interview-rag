@@ -151,9 +151,8 @@ function formatFileSize(size: number): string {
 </script>
 
 <template>
-  <section class="import-panel" aria-labelledby="import-title">
+  <section class="import-panel" aria-label="选择资料文件">
     <header class="panel-heading">
-      <h2 id="import-title">导入知识资料</h2>
       <button
         type="button"
         class="demo-button"
@@ -189,7 +188,7 @@ function formatFileSize(size: number): string {
           @change="handleFileInput"
         />
         <span class="file-mark" aria-hidden="true"><span v-if="selectedFile">{{ selectedFileFormat }}</span><Upload v-else :size="24" /></span>
-        <strong>{{ selectedFile ? selectedFile.name : "点击选择，或将文件拖到这里" }}</strong>
+        <strong>{{ selectedFile ? selectedFile.name : "选择知识资料" }}</strong>
         <span>{{ selectedFile ? formatFileSize(selectedFile.size) : "支持 Markdown、TXT 与文本型 PDF" }}</span>
       </label>
 
@@ -216,7 +215,7 @@ function formatFileSize(size: number): string {
           name="source"
           type="text"
           autocomplete="off"
-          placeholder="例如 java/concurrency/thread-pool.md"
+          placeholder="例如 java/concurrency/thread-pool.md 或 java/concurrency.pdf"
           :disabled="busy"
           :aria-invalid="Boolean(visibleError)"
           aria-describedby="source-helper"
@@ -257,7 +256,7 @@ function formatFileSize(size: number): string {
 .panel-heading {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-md);
   margin-bottom: var(--space-lg);
 }
