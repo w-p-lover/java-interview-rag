@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
-import { CircleAlert, Download, History, RefreshCw, RotateCw, Settings2, ShieldCheck, Trash2, Wrench, X } from "@lucide/vue";
+import { CircleAlert, Download, RefreshCw, RotateCw, ShieldCheck, Trash2, Wrench, X } from "@lucide/vue";
 
 import type { KnowledgeDocumentDetailsResponse, KnowledgeIndexConsistencyResponse } from "@/api/knowledge";
 import KnowledgeDocumentOutline from "@/components/knowledge/KnowledgeDocumentOutline.vue";
@@ -30,6 +30,28 @@ const emit = defineEmits<{
   search: [query: string];
 }>();
 
+const detailSections = [
+  { id: "outline", label: "章节" },
+  { id: "versions", label: "版本历史" },
+  { id: "maintenance", label: "资料维护" },
+] as const;
+const activeSection = shallowRef<(typeof detailSections)[number]["id"]>("outline");
+const sourceName = computed(() => props.source.split("/").pop() || props.source);
+const sourceDirectory = computed(() => props.source.includes("/") ? props.source.slice(0, props.source.lastIndexOf("/")) : "");
+
+function handleSectionKey(event: KeyboardEvent, index: number): void {
+  if (props.deleting || props.rebuilding) return;
+  let next = index;
+  if (event.key === "ArrowRight") next = (index + 1) % detailSections.length;
+  else if (event.key === "ArrowLeft") next = (index + detailSections.length - 1) % detailSections.length;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = detailSections.length - 1;
+  else return;
+  event.preventDefault();
+  activeSection.value = detailSections[next].id;
+  (event.currentTarget as HTMLElement).parentElement?.querySelector<HTMLButtonElement>(`[data-section="${detailSections[next].id}"]`)?.focus();
+}
+
 const confirmingDelete = shallowRef(false);
 const confirmingRollbackVersion = shallowRef("");
 const confirmingRepair = shallowRef(false);
@@ -44,6 +66,7 @@ const currentVersionRestorable = computed(() => Boolean(
 ));
 
 watch(() => props.source, () => {
+  activeSection.value = "outline";
   confirmingDelete.value = false;
   confirmingRollbackVersion.value = "";
   confirmingRepair.value = false;
@@ -130,8 +153,8 @@ function chunkCountLabel(value: number | null): string {
   <section class="detail-panel" aria-labelledby="document-detail-title" aria-live="polite">
     <header class="detail-header">
       <div>
-        <span>来源详情</span>
-        <h2 id="document-detail-title" tabindex="-1">{{ source }}</h2>
+        <h2 id="document-detail-title" tabindex="-1" :title="source">{{ sourceName }}</h2>
+        <span v-if="sourceDirectory" class="source-directory" :title="sourceDirectory">{{ sourceDirectory }}</span>
       </div>
       <button
         class="icon-button"
@@ -163,289 +186,268 @@ function chunkCountLabel(value: number | null): string {
     </div>
 
     <template v-else-if="details">
-      <dl class="detail-summary">
-        <div>
-          <dt>当前版本</dt>
-          <dd><code :title="details.currentVersion">{{ formatVersion(details.currentVersion) }}</code></dd>
-        </div>
-        <div>
-          <dt>版本登记</dt>
-          <dd>{{ details.versionCount }} 条</dd>
-        </div>
-        <div>
-          <dt>当前字符数</dt>
-          <dd>{{ formatContentLength(details.versions[0].contentLength) }}</dd>
-        </div>
-        <div>
-          <dt>当前登记时间</dt>
-          <dd>
-            <time :datetime="details.versions[0].registeredAt">
-              {{ formatRegisteredAt(details.versions[0].registeredAt) }}
-            </time>
-          </dd>
-        </div>
+      <dl class="document-meta">
+        <div><dt>当前字符数</dt><dd>{{ formatContentLength(details.versions[0].contentLength) }}</dd></div>
+        <div><dt>当前登记时间</dt><dd><time :datetime="details.versions[0].registeredAt">{{ formatRegisteredAt(details.versions[0].registeredAt) }}</time></dd></div>
       </dl>
 
-      <div class="detail-body">
-        <div class="detail-primary">
-          <KnowledgeDocumentOutline
-            :outline="details.outline"
-            :disabled="deleting || rebuilding"
-            @search="emit('search', $event)"
-          />
-        </div>
-
-        <aside class="detail-secondary" aria-label="版本与资料维护">
-          <div class="version-history">
-            <header>
-              <History :size="18" aria-hidden="true" />
-              <h3>版本历史</h3>
-            </header>
-            <ol>
-              <li v-for="version in details.versions" :key="version.version">
+      <div class="detail-tabs" role="tablist" aria-label="资料详情">
+        <button v-for="(section, index) in detailSections" :id="`document-tab-${section.id}`" :key="section.id"
+          type="button" role="tab" :data-section="section.id" :aria-selected="activeSection === section.id"
+          :aria-controls="`document-pane-${section.id}`" :tabindex="activeSection === section.id ? 0 : -1"
+          :disabled="deleting || rebuilding" @click="activeSection = section.id" @keydown="handleSectionKey($event, index)">
+          {{ section.label }}<span v-if="section.id === 'versions'" class="version-count">{{ details.versionCount }}</span>
+        </button>
+      </div>
+      <div id="document-pane-outline" v-show="activeSection === 'outline'" class="detail-pane" role="tabpanel" aria-labelledby="document-tab-outline">
+        <KnowledgeDocumentOutline
+          :outline="details.outline"
+          :disabled="deleting || rebuilding"
+          @search="emit('search', $event)"
+        />
+      </div>
+      <div id="document-pane-versions" v-show="activeSection === 'versions'" class="detail-pane" role="tabpanel" aria-labelledby="document-tab-versions">
+        <div class="version-history">
+          <ol>
+            <li v-for="version in details.versions" :key="version.version">
+              <div>
+                <code :title="version.version">{{ formatVersion(version.version) }}</code>
+                <strong v-if="version.current">当前生效</strong>
+                <span v-else>历史登记</span>
+              </div>
+              <dl>
                 <div>
-                  <code :title="version.version">{{ formatVersion(version.version) }}</code>
-                  <strong v-if="version.current">当前生效</strong>
-                  <span v-else>历史登记</span>
+                  <dt>内容规模</dt>
+                  <dd>{{ formatContentLength(version.contentLength) }}</dd>
                 </div>
-                <dl>
-                  <div>
-                    <dt>内容规模</dt>
-                    <dd>{{ formatContentLength(version.contentLength) }}</dd>
-                  </div>
-                  <div>
-                    <dt>登记时间</dt>
-                    <dd><time :datetime="version.registeredAt">{{ formatRegisteredAt(version.registeredAt) }}</time></dd>
-                  </div>
-                </dl>
-                <a
-                  v-if="version.fileId"
-                  class="version-download-button"
-                  :href="`/api/files/${encodeURIComponent(version.fileId)}/content`"
-                  title="下载此版本原文件"
-                  aria-label="下载此版本原文件"
-                >
-                  <Download :size="15" aria-hidden="true" />
-                  <span>下载原文件</span>
-                </a>
-                <button
-                  v-if="!version.current"
-                  type="button"
-                  class="version-rollback-button"
-                  :disabled="deleting || rebuilding || !version.restorable || !currentVersionRestorable"
-                  :title="!version.restorable
-                    ? '旧登记没有正文快照，不能直接恢复'
-                    : !currentVersionRestorable
-                      ? '当前版本没有正文快照，回退失败时无法恢复索引'
-                      : '回退到这个版本'"
-                  @click="confirmingRollbackVersion = version.version"
-                >
-                  <RotateCw :size="15" aria-hidden="true" />
-                  <span>{{ !version.restorable
-                    ? "缺少恢复快照"
-                    : currentVersionRestorable
-                      ? "回退到此版本"
-                      : "当前版本不可补偿" }}</span>
-                </button>
-                <div v-if="confirmingRollbackVersion === version.version" class="rollback-confirmation">
-                  <p>与当前版本相比{{ formatContentDelta(version.contentLength) }}。确认后将重建 Dense 与 Sparse 索引，并把此版本设为当前版本。</p>
-                  <div class="confirmation-actions">
-                    <button type="button" :disabled="rebuilding" @click="confirmingRollbackVersion = ''">取消</button>
-                    <button type="button" :disabled="rebuilding" @click="emit('rollback', version.version); confirmingRollbackVersion = ''">确认回退</button>
-                  </div>
+                <div>
+                  <dt>登记时间</dt>
+                  <dd><time :datetime="version.registeredAt">{{ formatRegisteredAt(version.registeredAt) }}</time></dd>
                 </div>
-              </li>
-            </ol>
+              </dl>
+              <a
+                v-if="version.fileId"
+                class="version-download-button"
+                :href="`/api/files/${encodeURIComponent(version.fileId)}/content`"
+                title="下载此版本原文件"
+                aria-label="下载此版本原文件"
+              >
+                <Download :size="15" aria-hidden="true" />
+                <span>下载原文件</span>
+              </a>
+              <button
+                v-if="!version.current"
+                type="button"
+                class="version-rollback-button"
+                :disabled="deleting || rebuilding || !version.restorable || !currentVersionRestorable"
+                :title="!version.restorable
+                  ? '旧登记没有正文快照，不能直接恢复'
+                  : !currentVersionRestorable
+                    ? '当前版本没有正文快照，回退失败时无法恢复索引'
+                    : '回退到这个版本'"
+                @click="confirmingRollbackVersion = version.version"
+              >
+                <RotateCw :size="15" aria-hidden="true" />
+                <span>{{ !version.restorable
+                  ? "缺少恢复快照"
+                  : currentVersionRestorable
+                    ? "回退到此版本"
+                    : "当前版本不可补偿" }}</span>
+              </button>
+              <div v-if="confirmingRollbackVersion === version.version" class="rollback-confirmation">
+                <p>与当前版本相比{{ formatContentDelta(version.contentLength) }}。确认后将重建 Dense 与 Sparse 索引，并把此版本设为当前版本。</p>
+                <div class="confirmation-actions">
+                  <button type="button" :disabled="rebuilding" @click="confirmingRollbackVersion = ''">取消</button>
+                  <button type="button" :disabled="rebuilding" @click="emit('rollback', version.version); confirmingRollbackVersion = ''">确认回退</button>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+      <div id="document-pane-maintenance" v-show="activeSection === 'maintenance'" class="detail-pane" role="tabpanel" aria-labelledby="document-tab-maintenance">
+        <section class="maintenance" aria-label="资料维护">
+          <div class="consistency-check" aria-live="polite">
+            <div class="consistency-heading">
+              <div>
+                <strong>索引一致性</strong>
+                <p>只读比较目录期望 Chunk、Dense/Qdrant、Sparse/Lucene 和编排状态。</p>
+              </div>
+              <button
+                type="button"
+                :disabled="deleting || rebuilding || consistencyLoading"
+                @click="emit('inspectConsistency')"
+              >
+                <ShieldCheck :size="17" aria-hidden="true" />
+                <span>{{ consistencyLoading ? "检查中" : "检查索引" }}</span>
+              </button>
+            </div>
+            <p v-if="consistencyError" class="consistency-error" role="alert">{{ consistencyError }}</p>
+            <div v-else-if="consistency" class="consistency-result">
+              <p :class="['consistency-overall', { 'is-consistent': consistency.consistent }]">
+                <ShieldCheck :size="16" aria-hidden="true" />
+                {{ consistency.consistent ? "当前索引与目录一致" : "发现不一致，请人工确认后再重建" }}
+              </p>
+              <dl>
+                <div>
+                  <dt>Dense / Qdrant</dt>
+                  <dd>{{ storeStatusLabel(consistency.dense.status) }}</dd>
+                </div>
+                <div>
+                  <dt>Sparse / Lucene</dt>
+                  <dd>{{ storeStatusLabel(consistency.sparse.status) }}</dd>
+                </div>
+                <div>
+                  <dt>编排状态</dt>
+                  <dd>{{ indexingStatusLabel(consistency.indexingState.status) }}</dd>
+                </div>
+                <div>
+                  <dt>期望 Chunk</dt>
+                  <dd>{{ chunkCountLabel(consistency.expectedChunkCount) }}</dd>
+                </div>
+              </dl>
+              <div class="store-diagnostics">
+                <section>
+                  <strong>Dense / Qdrant 明细</strong>
+                  <dl>
+                    <div>
+                      <dt>当前版本</dt>
+                      <dd>{{ chunkCountLabel(consistency.dense.currentVersionChunkCount) }}</dd>
+                    </div>
+                    <div>
+                      <dt>来源总数</dt>
+                      <dd>{{ chunkCountLabel(consistency.dense.sourceChunkCount) }}</dd>
+                    </div>
+                    <div>
+                      <dt>旧版本残留</dt>
+                      <dd>{{ chunkCountLabel(consistency.dense.staleVersionChunkCount) }}</dd>
+                    </div>
+                    <div>
+                      <dt>版本契约</dt>
+                      <dd>{{ versionStatusLabel(consistency.dense.indexVersionStatus) }}</dd>
+                    </div>
+                  </dl>
+                  <p v-if="consistency.dense.errorType" class="store-error">
+                    存储错误：{{ consistency.dense.errorType }}
+                  </p>
+                </section>
+                <section>
+                  <strong>Sparse / Lucene 明细</strong>
+                  <dl>
+                    <div>
+                      <dt>当前版本</dt>
+                      <dd>{{ chunkCountLabel(consistency.sparse.currentVersionChunkCount) }}</dd>
+                    </div>
+                    <div>
+                      <dt>来源总数</dt>
+                      <dd>{{ chunkCountLabel(consistency.sparse.sourceChunkCount) }}</dd>
+                    </div>
+                    <div>
+                      <dt>旧版本残留</dt>
+                      <dd>{{ chunkCountLabel(consistency.sparse.staleVersionChunkCount) }}</dd>
+                    </div>
+                    <div>
+                      <dt>版本契约</dt>
+                      <dd>{{ versionStatusLabel(consistency.sparse.indexVersionStatus) }}</dd>
+                    </div>
+                  </dl>
+                  <p v-if="consistency.sparse.errorType" class="store-error">
+                    存储错误：{{ consistency.sparse.errorType }}
+                  </p>
+                </section>
+              </div>
+              <p v-if="consistency.indexingState.errorType" class="store-error">
+                最近编排错误：{{ consistency.indexingState.errorType }}
+              </p>
+              <p v-if="!consistency.consistent" class="consistency-guidance">
+                {{ canRepairFromSnapshot
+                  ? "可使用当前版本保存的可信快照重建两类索引。"
+                  : details?.versions[0]?.restorable
+                    ? "索引存储当前不可用，请恢复服务后重新巡检。"
+                    : "当前版本缺少可信快照，请使用下方入口重新选择原文件。" }}
+              </p>
+              <button
+                v-if="canRepairFromSnapshot && !confirmingRepair"
+                type="button"
+                class="version-rollback-button"
+                :disabled="deleting || rebuilding || consistencyLoading"
+                @click="confirmingRepair = true"
+              >
+                <Wrench :size="16" aria-hidden="true" />
+                <span>按快照修复</span>
+              </button>
+              <div v-if="canRepairFromSnapshot && confirmingRepair" class="rollback-confirmation">
+                <p>将按当前版本快照重建 Dense 与 Sparse 索引，并清理此来源的旧版本残留。</p>
+                <div class="confirmation-actions">
+                  <button type="button" :disabled="rebuilding" @click="confirmingRepair = false">取消</button>
+                  <button type="button" :disabled="rebuilding" @click="emit('repair'); confirmingRepair = false">
+                    确认修复
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <section class="maintenance" aria-labelledby="maintenance-title">
-            <header>
-              <Settings2 :size="18" aria-hidden="true" />
-              <h3 id="maintenance-title">资料维护</h3>
-            </header>
-
-            <div class="consistency-check" aria-live="polite">
-              <div class="consistency-heading">
-                <div>
-                  <strong>索引一致性</strong>
-                  <p>只读比较目录期望 Chunk、Dense/Qdrant、Sparse/Lucene 和编排状态。</p>
-                </div>
-                <button
-                  type="button"
-                  :disabled="deleting || rebuilding || consistencyLoading"
-                  @click="emit('inspectConsistency')"
-                >
-                  <ShieldCheck :size="17" aria-hidden="true" />
-                  <span>{{ consistencyLoading ? "检查中" : "检查索引" }}</span>
-                </button>
-              </div>
-              <p v-if="consistencyError" class="consistency-error" role="alert">{{ consistencyError }}</p>
-              <div v-else-if="consistency" class="consistency-result">
-                <p :class="['consistency-overall', { 'is-consistent': consistency.consistent }]">
-                  <ShieldCheck :size="16" aria-hidden="true" />
-                  {{ consistency.consistent ? "当前索引与目录一致" : "发现不一致，请人工确认后再重建" }}
-                </p>
-                <dl>
-                  <div>
-                    <dt>Dense / Qdrant</dt>
-                    <dd>{{ storeStatusLabel(consistency.dense.status) }}</dd>
-                  </div>
-                  <div>
-                    <dt>Sparse / Lucene</dt>
-                    <dd>{{ storeStatusLabel(consistency.sparse.status) }}</dd>
-                  </div>
-                  <div>
-                    <dt>编排状态</dt>
-                    <dd>{{ indexingStatusLabel(consistency.indexingState.status) }}</dd>
-                  </div>
-                  <div>
-                    <dt>期望 Chunk</dt>
-                    <dd>{{ chunkCountLabel(consistency.expectedChunkCount) }}</dd>
-                  </div>
-                </dl>
-                <div class="store-diagnostics">
-                  <section>
-                    <strong>Dense / Qdrant 明细</strong>
-                    <dl>
-                      <div>
-                        <dt>当前版本</dt>
-                        <dd>{{ chunkCountLabel(consistency.dense.currentVersionChunkCount) }}</dd>
-                      </div>
-                      <div>
-                        <dt>来源总数</dt>
-                        <dd>{{ chunkCountLabel(consistency.dense.sourceChunkCount) }}</dd>
-                      </div>
-                      <div>
-                        <dt>旧版本残留</dt>
-                        <dd>{{ chunkCountLabel(consistency.dense.staleVersionChunkCount) }}</dd>
-                      </div>
-                      <div>
-                        <dt>版本契约</dt>
-                        <dd>{{ versionStatusLabel(consistency.dense.indexVersionStatus) }}</dd>
-                      </div>
-                    </dl>
-                    <p v-if="consistency.dense.errorType" class="store-error">
-                      存储错误：{{ consistency.dense.errorType }}
-                    </p>
-                  </section>
-                  <section>
-                    <strong>Sparse / Lucene 明细</strong>
-                    <dl>
-                      <div>
-                        <dt>当前版本</dt>
-                        <dd>{{ chunkCountLabel(consistency.sparse.currentVersionChunkCount) }}</dd>
-                      </div>
-                      <div>
-                        <dt>来源总数</dt>
-                        <dd>{{ chunkCountLabel(consistency.sparse.sourceChunkCount) }}</dd>
-                      </div>
-                      <div>
-                        <dt>旧版本残留</dt>
-                        <dd>{{ chunkCountLabel(consistency.sparse.staleVersionChunkCount) }}</dd>
-                      </div>
-                      <div>
-                        <dt>版本契约</dt>
-                        <dd>{{ versionStatusLabel(consistency.sparse.indexVersionStatus) }}</dd>
-                      </div>
-                    </dl>
-                    <p v-if="consistency.sparse.errorType" class="store-error">
-                      存储错误：{{ consistency.sparse.errorType }}
-                    </p>
-                  </section>
-                </div>
-                <p v-if="consistency.indexingState.errorType" class="store-error">
-                  最近编排错误：{{ consistency.indexingState.errorType }}
-                </p>
-                <p v-if="!consistency.consistent" class="consistency-guidance">
-                  {{ canRepairFromSnapshot
-                    ? "可使用当前版本保存的可信快照重建两类索引。"
-                    : details?.versions[0]?.restorable
-                      ? "索引存储当前不可用，请恢复服务后重新巡检。"
-                      : "当前版本缺少可信快照，请使用下方入口重新选择原文件。" }}
-                </p>
-                <button
-                  v-if="canRepairFromSnapshot && !confirmingRepair"
-                  type="button"
-                  class="version-rollback-button"
-                  :disabled="deleting || rebuilding || consistencyLoading"
-                  @click="confirmingRepair = true"
-                >
-                  <Wrench :size="16" aria-hidden="true" />
-                  <span>按快照修复</span>
-                </button>
-                <div v-if="canRepairFromSnapshot && confirmingRepair" class="rollback-confirmation">
-                  <p>将按当前版本快照重建 Dense 与 Sparse 索引，并清理此来源的旧版本残留。</p>
-                  <div class="confirmation-actions">
-                    <button type="button" :disabled="rebuilding" @click="confirmingRepair = false">取消</button>
-                    <button type="button" :disabled="rebuilding" @click="emit('repair'); confirmingRepair = false">
-                      确认修复
-                    </button>
-                  </div>
-                </div>
-              </div>
+          <dl class="lifecycle-summary">
+            <div>
+              <dt>版本替换</dt>
+              <dd>新版本入库后，旧向量退出检索，历史登记继续保留。</dd>
             </div>
-
-            <dl class="lifecycle-summary">
-              <div>
-                <dt>版本替换</dt>
-                <dd>新版本入库后，旧向量退出检索，历史登记继续保留。</dd>
-              </div>
-              <div>
-                <dt>人工淘汰</dt>
-                <dd>删除全部向量和版本登记，页面内无法撤销。</dd>
-              </div>
-            </dl>
-
-            <div class="rebuild-action">
-              <div>
-                <strong>重建当前版本</strong>
-                <p>重新选择当前原文件；内容不一致时服务端会拒绝。</p>
-              </div>
-              <button type="button" :disabled="deleting || rebuilding" @click="chooseRebuildFile">
-                <RotateCw :size="17" aria-hidden="true" />
-                <span>{{ rebuilding ? "正在重建" : "选择原文件" }}</span>
-              </button>
-              <input
-                ref="rebuildFileInput"
-                hidden
-                type="file"
-                accept=".md,.markdown,.txt,.pdf,text/markdown,text/plain,application/pdf"
-                :disabled="deleting || rebuilding"
-                @change="handleRebuildFileChange"
-              />
-              <p v-if="rebuildError" class="rebuild-error" role="alert">{{ rebuildError }}</p>
+            <div>
+              <dt>人工淘汰</dt>
+              <dd>删除全部向量和版本登记，页面内无法撤销。</dd>
             </div>
+          </dl>
 
-            <div v-if="confirmingDelete" class="delete-confirmation">
-              <div>
-                <strong>确认淘汰这份资料？</strong>
-                <p>将删除“{{ details.source }}”的全部向量和 {{ details.versionCount }} 条版本登记。</p>
-                <p v-if="deleteError" class="delete-error" role="alert">{{ deleteError }}</p>
-                <p v-if="deleteError && consistency" class="delete-guidance">
-                  {{ consistency.consistent ? "巡检显示当前索引已收敛，可再次确认淘汰。" : "巡检显示仍可能存在索引残留，请确认后重试淘汰。" }}
-                </p>
-              </div>
-              <div class="confirmation-actions">
-                <button type="button" :disabled="deleting || rebuilding" @click="confirmingDelete = false">取消</button>
-                <button class="danger-button" type="button" :disabled="deleting || rebuilding" @click="emit('retire')">
-                  <Trash2 :size="17" aria-hidden="true" />
-                  <span>{{ deleting ? "正在淘汰" : deleteError ? "重试淘汰" : "确认淘汰" }}</span>
-                </button>
-              </div>
+          <div class="rebuild-action">
+            <div>
+              <strong>重建当前版本</strong>
+              <p>重新选择当前原文件；内容不一致时服务端会拒绝。</p>
             </div>
-
-            <button
-              v-else
-              class="delete-button"
-              type="button"
-              :disabled="deleting || rebuilding"
-              @click="confirmingDelete = true"
-            >
-              <Trash2 :size="17" aria-hidden="true" />
-              <span>淘汰资料</span>
+            <button type="button" :disabled="deleting || rebuilding" @click="chooseRebuildFile">
+              <RotateCw :size="17" aria-hidden="true" />
+              <span>{{ rebuilding ? "正在重建" : "选择原文件" }}</span>
             </button>
-          </section>
-        </aside>
+            <input
+              ref="rebuildFileInput"
+              hidden
+              type="file"
+              accept=".md,.markdown,.txt,.pdf,text/markdown,text/plain,application/pdf"
+              :disabled="deleting || rebuilding"
+              @change="handleRebuildFileChange"
+            />
+            <p v-if="rebuildError" class="rebuild-error" role="alert">{{ rebuildError }}</p>
+          </div>
+
+          <div v-if="confirmingDelete" class="delete-confirmation">
+            <div>
+              <strong>确认淘汰这份资料？</strong>
+              <p>将删除“{{ details.source }}”的全部向量和 {{ details.versionCount }} 条版本登记。</p>
+              <p v-if="deleteError" class="delete-error" role="alert">{{ deleteError }}</p>
+              <p v-if="deleteError && consistency" class="delete-guidance">
+                {{ consistency.consistent ? "巡检显示当前索引已收敛，可再次确认淘汰。" : "巡检显示仍可能存在索引残留，请确认后重试淘汰。" }}
+              </p>
+            </div>
+            <div class="confirmation-actions">
+              <button type="button" :disabled="deleting || rebuilding" @click="confirmingDelete = false">取消</button>
+              <button class="danger-button" type="button" :disabled="deleting || rebuilding" @click="emit('retire')">
+                <Trash2 :size="17" aria-hidden="true" />
+                <span>{{ deleting ? "正在淘汰" : deleteError ? "重试淘汰" : "确认淘汰" }}</span>
+              </button>
+            </div>
+          </div>
+
+          <button
+            v-else
+            class="delete-button"
+            type="button"
+            :disabled="deleting || rebuilding"
+            @click="confirmingDelete = true"
+          >
+            <Trash2 :size="17" aria-hidden="true" />
+            <span>淘汰资料</span>
+          </button>
+        </section>
       </div>
     </template>
   </section>
@@ -458,7 +460,7 @@ function chunkCountLabel(value: number | null): string {
   min-width: 0;
   padding: var(--space-lg);
   border-block: var(--rule-thin) solid var(--color-rule-2);
-  background: var(--color-paper-2);
+  background: transparent;
   container-type: inline-size;
 }
 
@@ -492,7 +494,7 @@ function chunkCountLabel(value: number | null): string {
 }
 
 .detail-header span,
-.detail-summary dt,
+.document-meta dt,
 .version-history dt,
 .version-history span,
 .lifecycle-summary dt {
@@ -502,7 +504,7 @@ function chunkCountLabel(value: number | null): string {
 
 .detail-header h2,
 .detail-error p,
-.detail-summary,
+.document-meta,
 .version-history h3,
 .version-history dl,
 .lifecycle-summary,
@@ -531,38 +533,22 @@ function chunkCountLabel(value: number | null): string {
   background: transparent;
 }
 
-.detail-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-md);
-}
+.document-meta { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.document-meta > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.document-meta dt, .document-meta dd { font-size: var(--text-xs); }
+.detail-tabs { display: flex; gap: 24px; min-width: 0; border-bottom: 1px solid var(--color-rule); }
+.detail-tabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 0 12px; border: 0; border-bottom: 2px solid transparent; color: var(--color-muted); background: transparent; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
+.detail-tabs button[aria-selected="true"] { color: var(--color-ink); border-bottom-color: var(--color-ink); font-weight: 600; }
+.version-count { padding: 0 6px; border-radius: 5px; background: var(--color-paper-2); color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.detail-pane { min-width: 0; padding-top: 8px; }
+.source-directory { overflow-wrap: anywhere; }
 
-.detail-body {
-  display: grid;
-  grid-template-columns: minmax(20rem, 1.35fr) minmax(16rem, 0.65fr);
-  align-items: start;
-  gap: var(--space-xl);
-  padding-top: var(--space-sm);
-  border-top: var(--rule-thin) solid var(--color-rule);
-}
-
-.detail-primary,
-.detail-secondary {
-  min-width: 0;
-}
-
-.detail-secondary {
-  display: grid;
-  gap: var(--space-xl);
-}
-
-.detail-summary > div,
 .lifecycle-summary > div {
   display: grid;
   gap: var(--space-3xs);
 }
 
-.detail-summary dd,
+.document-meta dd,
 .version-history dd,
 .lifecycle-summary dd {
   margin: 0;
@@ -572,7 +558,7 @@ function chunkCountLabel(value: number | null): string {
   overflow-wrap: anywhere;
 }
 
-.detail-summary code,
+.document-meta code,
 .version-history code {
   color: var(--color-ink-2);
   font-family: var(--font-mono);
@@ -583,7 +569,8 @@ function chunkCountLabel(value: number | null): string {
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  width: 100%;
+  width: fit-content;
+  padding-inline: var(--space-sm);
   min-height: 2.5rem;
   border: var(--rule-thin) solid var(--color-rule-2);
   border-radius: var(--radius-control);
@@ -604,12 +591,7 @@ function chunkCountLabel(value: number | null): string {
   color: var(--color-accent-strong);
 }
 
-.maintenance {
-  display: grid;
-  gap: var(--space-md);
-  padding-top: var(--space-lg);
-  border-top: var(--rule-thin) solid var(--color-rule-2);
-}
+.maintenance { display: grid; gap: var(--space-lg); }
 
 .consistency-check {
   display: grid;
@@ -811,7 +793,8 @@ function chunkCountLabel(value: number | null): string {
   display: grid;
   gap: var(--space-xs);
   padding: var(--space-sm);
-  border-left: 3px solid var(--color-warning);
+  border: 1px solid var(--color-warning-rule);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 
@@ -908,7 +891,7 @@ function chunkCountLabel(value: number | null): string {
 }
 
 .delete-button {
-  width: 100%;
+  width: fit-content;
   color: var(--color-error);
 }
 
@@ -996,18 +979,9 @@ button:focus-visible {
   }
 }
 
-@container (max-width: 46rem) {
-  .detail-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .detail-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @container (max-width: 32rem) {
-  .detail-summary,
+  .detail-tabs { gap: 18px; }
+  .detail-tabs button { font-size: var(--text-xs); }
   .version-history dl {
     grid-template-columns: minmax(0, 1fr);
   }

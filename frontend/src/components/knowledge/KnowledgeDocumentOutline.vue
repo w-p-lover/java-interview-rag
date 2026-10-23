@@ -67,29 +67,17 @@ function formatChunkRange(node: KnowledgeDocumentOutlineNode): string {
       <CircleAlert :size="20" aria-hidden="true" />
       <div>
         <strong>章节目录待重建</strong>
-        <p>该版本登记早于章节目录功能。请在下方重新选择当前原文件完成重建。</p>
+        <p>该版本登记早于章节目录功能。请在「资料维护」中重新选择当前原文件完成重建。</p>
       </div>
     </div>
 
     <ol v-else-if="rows.length" class="outline-tree">
-      <li
-        v-for="row in rows"
-        :key="row.key"
-        class="outline-row"
-        :style="{ '--outline-depth': row.depth }"
-      >
-        <span class="outline-level">H{{ row.node.level }}</span>
-        <strong class="outline-title">{{ row.node.title }}</strong>
-        <span class="outline-chunks">{{ formatChunkRange(row.node) }}</span>
-        <button
-          type="button"
-          :aria-label="`按标题路径查资料：${row.query}`"
-          :title="`按标题路径查资料：${row.query}`"
-          :disabled="disabled"
-          @click="emit('search', row.query)"
-        >
-          <Search :size="15" aria-hidden="true" />
-          <span>查资料</span>
+      <li v-for="row in rows" :key="row.key" class="outline-row" :style="{ '--outline-depth': Math.min(row.depth, 3) }">
+        <button class="outline-item" type="button" :aria-label="`按标题路径查资料：${row.query}`"
+          :title="`按标题路径查资料：${row.query}`" :disabled="disabled" @click="emit('search', row.query)">
+          <span class="outline-level">H{{ row.node.level }}</span>
+          <span class="outline-copy"><strong class="outline-title">{{ row.node.title }}</strong><span class="outline-chunks">{{ formatChunkRange(row.node) }}</span></span>
+          <Search class="outline-action" :size="16" aria-hidden="true" />
         </button>
       </li>
     </ol>
@@ -99,177 +87,26 @@ function formatChunkRange(node: KnowledgeDocumentOutlineNode): string {
 </template>
 
 <style scoped lang="scss">
-.outline {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-sm);
-}
-
-.outline-header,
-.outline-header > div,
-.outline-empty,
-.outline-row {
-  display: flex;
-  align-items: center;
-}
-
-.outline-row button {
-  display: inline-flex;
-  position: relative;
-  min-height: 2rem;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2xs);
-  padding-inline: var(--space-xs);
-  border: var(--rule-thin) solid var(--color-rule-2);
-  border-radius: var(--radius-control);
-  color: var(--color-ink-2);
-  background: var(--color-surface);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 700;
-}
-
-.outline-row button::before {
-  position: absolute;
-  inset: calc(var(--space-xs) * -1);
-  content: "";
-}
-
-.outline-row button:focus-visible {
-  outline: var(--rule-focus) solid var(--color-focus);
-  outline-offset: var(--rule-thin);
-}
-
-.outline-row button:disabled {
-  cursor: wait;
-  opacity: 0.68;
-}
-
-.outline-header {
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
-.outline-header > div {
-  gap: var(--space-xs);
-  color: var(--color-accent-strong);
-}
-
-.outline-header h3,
-.outline-empty p,
-.outline-empty-text {
-  margin: 0;
-}
-
-.outline-header h3 {
-  color: var(--color-ink);
-  font-size: var(--text-md);
-}
-
-.outline-header > span,
-.outline-chunks,
-.outline-empty-text {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-.outline-tree {
-  margin: 0;
-  padding: 0;
-  border-block: var(--rule-thin) solid var(--color-rule);
-  list-style: none;
-}
-
-.outline-row {
-  --outline-depth: 0;
-  min-width: 0;
-  gap: var(--space-sm);
-  min-height: 2.75rem;
-  padding-block: var(--space-xs);
-  padding-inline: calc(var(--space-sm) + var(--outline-depth) * var(--space-lg)) var(--space-sm);
-}
-
-.outline-row + .outline-row {
-  border-top: var(--rule-thin) solid var(--color-rule);
-}
-
-.outline-level {
-  width: 2rem;
-  flex: 0 0 auto;
-  color: var(--color-accent-strong);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.outline-title {
-  min-width: 0;
-  flex: 1 1 auto;
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-}
-
-.outline-chunks {
-  flex: 0 0 auto;
-  font-family: var(--font-mono);
-}
-
-.outline-empty {
-  align-items: flex-start;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  border: var(--rule-thin) solid var(--color-warning-rule);
-  border-radius: var(--radius-control);
-  color: var(--color-warning);
-  background: var(--color-warning-soft);
-}
-
-.outline-empty > div {
-  display: grid;
-  gap: var(--space-2xs);
-}
-
-.outline-empty strong {
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-}
-
-.outline-empty p,
-.outline-empty-text {
-  color: var(--color-ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-}
-
-@media (max-width: 32rem) {
-  .outline-header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--space-2xs);
-  }
-
-  .outline-row {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    padding-inline-start: calc(var(--space-xs) + var(--outline-depth) * var(--space-sm));
-  }
-
-  .outline-title {
-    flex-basis: calc(100% - 3rem);
-  }
-
-  .outline-chunks {
-    flex: 1 1 auto;
-    padding-inline-start: calc(2rem + var(--space-sm));
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .outline-row button:hover:not(:disabled) {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-  }
-}
+.outline { display: grid; min-width: 0; gap: 12px; }
+.outline-header, .outline-header > div { display: flex; align-items: center; gap: 8px; }
+.outline-header { justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.outline-header > div { color: var(--color-ink-2); }
+.outline-header h3 { margin: 0; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+.outline-header > span { color: var(--color-muted); font-size: var(--text-xs); }
+.outline-tree { min-width: 0; margin: 0; padding: 0; list-style: none; }
+.outline-row { min-width: 0; }
+.outline-row + .outline-row { border-top: 1px solid var(--color-rule); }
+.outline-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) 16px; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 10px 12px calc(10px + var(--outline-depth) * 12px); border: 0; border-radius: 6px; background: transparent; color: var(--color-ink-2); text-align: left; transition: background-color 180ms var(--ease-out); }
+.outline-level { color: var(--color-muted); font: 12px var(--font-mono); }
+.outline-copy { display: grid; min-width: 0; gap: 4px; }
+.outline-title { font-size: var(--text-sm); font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.outline-chunks { color: var(--color-muted); font: 12px var(--font-mono); }
+.outline-action { color: var(--color-muted); }
+.outline-empty { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--color-warning-rule); border-radius: var(--radius-control); color: var(--color-warning); background: var(--color-warning-soft); }
+.outline-empty > svg { flex-shrink: 0; }
+.outline-empty > div { display: grid; gap: 4px; }
+.outline-empty strong { color: var(--color-ink); font-size: var(--text-sm); }
+.outline-empty p, .outline-empty-text { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.55; }
+@media (hover: hover) and (pointer: fine) { .outline-item:hover:not(:disabled) { background: var(--color-paper-2); } .outline-item:hover:not(:disabled) .outline-action { color: var(--color-ink); } }
+@media (prefers-reduced-motion: reduce) { .outline-item { transition: none; } }
 </style>

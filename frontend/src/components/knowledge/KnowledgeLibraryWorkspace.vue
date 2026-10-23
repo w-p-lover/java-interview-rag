@@ -91,7 +91,7 @@ defineExpose({ refresh });
 .document-scene { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--color-purple-rule); border-radius: 12px; background: var(--color-purple-soft); color: var(--color-purple); }
 .library-welcome h2 { margin-top: 18px; font-size: 15px; }
 .library-import { min-height: 36px; margin-top: 20px; padding: 8px 14px; font-size: 13px; font-weight: 500; }
-.library-workspace { grid-template-columns: 256px minmax(0, 1fr); min-height: 360px; }
+.library-workspace { grid-template-columns: 220px minmax(0, 1fr); min-height: 360px; }
 .library-index { background: var(--color-paper); padding: 16px; }
 .library-reader { padding: 24px; }
 .reader-placeholder { min-height: 280px; }
