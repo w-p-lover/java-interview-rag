@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick } from "vue";
-import { BookOpen, FileText, Plus } from "@lucide/vue";
+import { BookOpen, Plus } from "@lucide/vue";
 import KnowledgeCatalogPanel from "@/components/knowledge/KnowledgeCatalogPanel.vue";
 import KnowledgeDocumentDetailPanel from "@/components/knowledge/KnowledgeDocumentDetailPanel.vue";
 import { useKnowledgeCatalog } from "@/composables/useKnowledgeCatalog";
@@ -31,10 +31,7 @@ defineExpose({ refresh });
 
 <template>
   <section v-if="!loading && !error && !result?.documents.length" class="library-welcome">
-    <div class="document-scene" aria-hidden="true">
-      <span class="scene-page scene-back"><FileText :size="28" /></span>
-      <span class="scene-page scene-front"><BookOpen :size="32" /><i></i><i></i><i></i></span>
-    </div>
+    <div class="document-scene" aria-hidden="true"><BookOpen :size="26" /></div>
     <h2>尚未登记资料</h2>
     <button v-if="allowImport" type="button" class="library-import shimmer-action" @click="$emit('import')"><Plus :size="17" aria-hidden="true" />导入知识资料</button>
     <RouterLink v-else to="/" class="library-import">前往导入资料</RouterLink>
@@ -79,14 +76,6 @@ defineExpose({ refresh });
 .library-welcome p { margin-top: var(--space-sm); color: var(--color-muted); }
 .library-import { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.75rem; margin-top: var(--space-lg); padding: var(--space-sm) var(--space-lg); border: 0; border-radius: var(--radius-control); color: var(--color-accent-ink); background: var(--color-accent); text-decoration: none; font-weight: 600; }
 .document-scene { position: relative; width: 10rem; height: 9rem; }
-.scene-page { position: absolute; display: grid; align-content: center; justify-items: start; gap: var(--space-sm); width: 6rem; height: 8rem; border: 1px solid var(--color-rule); border-radius: var(--radius-control); background: var(--color-surface); padding: var(--space-md); color: var(--color-accent); transition: transform 240ms var(--ease-out); }
-.scene-back { left: var(--space-xs); top: 0; background: var(--color-accent-soft); transform: rotate(-14deg); }
-.scene-front { right: var(--space-xs); bottom: 0; transform: rotate(8deg); }
-.scene-page i { display: block; width: 100%; height: 3px; background: var(--color-rule); border-radius: 2px; }
-.scene-page i:last-child { width: 60%; }
-.library-welcome:has(.library-import:hover) .scene-back { transform: translateX(-4px) rotate(-18deg); }
-.library-welcome:has(.library-import:hover) .scene-front { transform: translateY(-4px) rotate(4deg); }
-.reader-enter-active, .reader-leave-active { transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
 .reader-enter-from { opacity: 0; transform: translateX(6px); }
 .reader-leave-to { opacity: 0; }
 @media (max-width: 58rem) {
@@ -97,5 +86,16 @@ defineExpose({ refresh });
   .has-selection .library-index { display: none; }
   .library-welcome h2 { font-size: var(--text-lg); }
 }
-@media (prefers-reduced-motion: reduce) { .scene-page, .reader-enter-active, .reader-leave-active { transition: none; } .reader-enter-from { transform: none; } }
+@media (prefers-reduced-motion: reduce) {  .reader-enter-from { transform: none; } }
+.library-welcome { min-height: 280px; padding: 40px 24px; border-color: var(--color-rule); background: #fdfdfe; }
+.document-scene { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid #e6e0ef; border-radius: 12px; background: #f1edf8; color: #8a68cb; }
+.library-welcome h2 { margin-top: 18px; font-size: 14px; }
+.library-import { min-height: 36px; margin-top: 20px; padding: 8px 14px; font-size: 12px; font-weight: 500; }
+.library-workspace { grid-template-columns: 256px minmax(0, 1fr); min-height: 360px; }
+.library-index { background: #fafbfc; padding: 16px; }
+.library-reader { padding: 24px; }
+.reader-placeholder { min-height: 280px; }
+.reader-placeholder > svg { color: #8a68cb; }
+.reader-placeholder h2 { font-size: 14px; }
+@media (max-width: 58rem) { .library-workspace { grid-template-columns: 1fr; } }
 </style>

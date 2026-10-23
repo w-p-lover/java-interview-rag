@@ -67,8 +67,10 @@ function testProvider(id: string, capability: ModelCapability): void {
 
     <template v-if="overview">
       <ModelProviderForm v-if="formOpen" :provider="editingProvider" :busy="actionKey.startsWith('save:')" @submit="submitProvider" @cancel="formOpen = false" />
+      <div class="provider-layout">
       <ModelProviderDefaults :providers="overview.providers" :chat-provider-id="overview.defaultChatProviderId" :embedding-provider-id="overview.defaultEmbeddingProviderId" :version="overview.defaultsVersion" :busy="actionKey === 'defaults'" @submit="submitDefaults" />
       <ModelProviderList :providers="overview.providers" :action-key="actionKey" :test-results="testResults" :test-errors="testErrors" @edit="openEdit" @test="testProvider" @toggle="toggleProvider" @remove="confirmDelete" />
+      </div>
       <footer class="snapshot-time">配置快照 {{ new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'medium' }).format(new Date(overview.generatedAt)) }}</footer>
     </template>
   </section>
@@ -91,4 +93,6 @@ function testProvider(id: string, capability: ModelCapability): void {
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 42rem) { .provider-heading { align-items: stretch; flex-direction: column; } .heading-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); } .primary-button { justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .spinning { animation: none; } }
+.provider-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; gap: 24px; }
+@media (max-width: 78rem) { .provider-layout { grid-template-columns: 1fr; } }
 </style>

@@ -14,7 +14,7 @@ onMounted(refresh);
 </script>
 <template>
  <section class="stability-panel">
-  <header><div><span>Stage 11.1</span><h2>评分稳定性实验</h2><p>固定 5 题，每个可评分样本重复 2 次；中断后只补缺失重复，比较分数波动与知识依据判断。</p></div><button class="icon-button" title="刷新" @click="refresh"><RefreshCw :size="16"/></button></header>
+  <header><div><span>Stage 11.1</span><h1>评分稳定性实验</h1><p>固定 5 题，每个可评分样本重复 2 次；中断后只补缺失重复，比较分数波动与知识依据判断。</p></div><button class="icon-button" title="刷新" @click="refresh"><RefreshCw :size="16"/></button></header>
   <div class="start-row"><input v-model="name" maxlength="100" aria-label="评分稳定性实验名称"><button @click="start" :disabled="busy"><Play :size="15"/>启动实验</button></div>
   <p v-if="error" class="error-banner" role="alert">{{ error }}</p>
   <div class="runs" aria-live="polite"><article v-for="item in runs" :key="item.run.runId" :class="{selected:item.run.runId===baseline||item.run.runId===candidate}"><div><strong>{{ item.run.name }}</strong><small>{{ item.run.status }} · {{ item.succeededCaseCount }}/{{ item.run.totalCaseCount }} · 重复 {{ item.run.repeatCount }} 次 · {{ item.run.modelName }}</small></div><div class="actions"><button title="设为基线" @click="baseline=item.run.runId"><Scale :size="14"/>基线</button><button title="设为候选" @click="candidate=item.run.runId"><Check :size="14"/>候选</button><button v-if="item.run.status!=='SUCCEEDED'" title="恢复" @click="resume(item.run.runId)"><RefreshCw :size="14"/></button></div><dl v-if="item.run.report"><div><dt>稳定样本</dt><dd>{{ (item.run.report.stableCaseRate*100).toFixed(1) }}%</dd></div><div><dt>平均波动</dt><dd>{{ item.run.report.averageScoreRange.toFixed(1) }}</dd></div><div><dt>平均分</dt><dd>{{ item.run.report.averageScore.toFixed(1) }}</dd></div></dl></article></div>

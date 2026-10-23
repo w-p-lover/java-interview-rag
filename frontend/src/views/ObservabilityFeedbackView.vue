@@ -93,13 +93,15 @@ onMounted(() => { void load(); void loadCandidates(); });
 </script>
 
 <template>
-  <main class="feedback-workspace" tabindex="-1">
+  <main id="main-content" class="feedback-workspace" tabindex="-1">
     <header class="feedback-heading">
       <div><span>RAG 质量闭环</span><h1>回答反馈审阅</h1></div>
       <select v-model="selectedStatus" aria-label="反馈审阅状态" @change="load">
         <option value="PENDING">待审阅</option><option value="EVALUATION">已纳入评估</option><option value="IGNORED">已忽略</option>
       </select>
     </header>
+    <div class="feedback-layout">
+    <section class="feedback-queue" aria-label="反馈列表">
     <p v-if="error" class="error-banner" role="alert">{{ error }}</p>
     <div v-if="loading" class="empty-state">正在读取低敏反馈…</div>
     <div v-else-if="items.length" class="feedback-list">
@@ -132,6 +134,7 @@ onMounted(() => { void load(); void loadCandidates(); });
       </article>
     </div>
     <div v-else class="empty-state">当前筛选没有反馈。</div>
+    </section>
     <section class="candidate-workspace" aria-labelledby="candidate-title">
       <header><div><span>人工确认后才可运行</span><h2 id="candidate-title">RAG 回归候选</h2></div><button type="button" class="diagnose-button" @click="loadCandidates">刷新候选</button></header>
       <div v-if="candidates.length" class="feedback-list">
@@ -154,11 +157,12 @@ onMounted(() => { void load(); void loadCandidates(); });
       </div>
       <div v-else class="empty-state">暂无人工确认的回归候选。</div>
     </section>
+    </div>
   </main>
 </template>
 
 <style scoped>
-.feedback-workspace { display: grid; gap: var(--space-xl); margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter); }
+.feedback-workspace { display: grid; gap: var(--space-xl);   }
 .feedback-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--space-lg); padding-bottom: var(--space-lg); border-bottom: var(--rule-thin) solid var(--color-rule-2); }
 .feedback-heading div { display: grid; gap: var(--space-2xs); }.feedback-heading span, .feedback-card span, .feedback-card small { color: var(--color-muted); font-size: var(--text-sm); }.feedback-heading h1 { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-2xl); }
 .diagnose-button { justify-self: start; min-height: 2.25rem; padding-inline: var(--space-sm); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); color: var(--color-ink-2); background: transparent; font: inherit; }
@@ -172,5 +176,9 @@ onMounted(() => { void load(); void loadCandidates(); });
 .task-button { width: fit-content; min-height: 2.25rem; padding-inline: var(--space-sm); border: var(--rule-thin) solid var(--color-accent); border-radius: var(--radius-control); color: var(--color-accent-ink); background: var(--color-accent); font: inherit; font-size: var(--text-xs); font-weight: 700; }
 select, textarea { border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); color: var(--color-ink-2); background: var(--color-surface); font: inherit; }
 select { min-height: 2.5rem; padding-inline: var(--space-sm); } .feedback-list { display: grid; gap: var(--space-md); max-width: 56rem; }.feedback-card { display: grid; gap: var(--space-sm); padding: var(--space-lg); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-surface); background: var(--color-paper-2); }.feedback-card header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }.feedback-card p { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }.feedback-card code { font-family: var(--font-mono); }.feedback-card textarea { width: 100%; padding: var(--space-sm); resize: vertical; }.actions { display: flex; gap: var(--space-sm); }.actions button { min-height: 2.5rem; padding-inline: var(--space-md); border: var(--rule-thin) solid var(--color-accent); border-radius: var(--radius-control); color: var(--color-accent-ink); background: var(--color-accent); font: inherit; font-weight: 700; }.actions .secondary { border-color: var(--color-rule-2); color: var(--color-ink-2); background: transparent; }.danger { color: var(--color-error); }.helpful { color: var(--color-success); }.error-banner { padding: var(--space-sm) var(--space-md); color: var(--color-error); background: var(--color-error-soft); }.empty-state { min-height: 18rem; display: grid; place-items: center; color: var(--color-muted); }
-@media (max-width: 68rem) { .feedback-workspace { margin-left: 0; } } @media (max-width: 42rem) { .feedback-heading { align-items: start; flex-direction: column; } }
+ @media (max-width: 42rem) { .feedback-heading { align-items: start; flex-direction: column; } }
+.feedback-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 24px; align-items: start; }
+.feedback-queue { min-width: 0; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.feedback-queue > .error-banner { margin-top: 0; }
+@media (max-width: 78rem) { .feedback-layout { grid-template-columns: 1fr; } }
 </style>

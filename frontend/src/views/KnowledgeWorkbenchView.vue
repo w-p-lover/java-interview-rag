@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from "vue";
-import { Plus, History, ArrowUpRight } from "@lucide/vue";
+import { Plus, History, ArrowUpRight, FolderOpen, FileSearch } from "@lucide/vue";
 import { useRouter } from "vue-router";
 
 import { cancelKnowledgeDocumentTask, getKnowledgeDocumentTask, getRecentKnowledgeDocumentTasks, submitKnowledgeDocumentTask, type KnowledgeDocumentTaskResponse, type MarkdownImportResponse } from "@/api/knowledge";
@@ -175,9 +175,9 @@ onMounted(() => void loadRecentTasks());
       <button id="import-workbench" class="import-action shimmer-action" type="button" @click="importOpen = true"><Plus :size="17" aria-hidden="true" />导入资料</button>
     </header>
     <div class="library-toolbar">
-      <span class="current-view"><span aria-hidden="true"></span>全部资料</span>
-      <RouterLink to="/answer?mode=search">查找原文<ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
-      <button id="import-result" type="button" @click="importOpen = true"><History :size="16" aria-hidden="true" />导入任务<span v-if="recentTasks.length">{{ recentTasks.length }}</span></button>
+      <div class="current-view"><FolderOpen :size="22" aria-hidden="true" /><span>全部资料</span></div>
+      <RouterLink to="/answer?mode=search"><FileSearch :size="22" aria-hidden="true" /><span>查找原文</span><ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
+      <button id="import-result" type="button" @click="importOpen = true"><History :size="22" aria-hidden="true" /><span>导入任务</span><span v-if="recentTasks.length">{{ recentTasks.length }}</span></button>
     </div>
     <KnowledgeLibraryWorkspace ref="library" allow-import @import="importOpen = true" @search="searchLibrary" />
     <WorkspaceDrawer :open="importOpen" title="导入资料" @close="importOpen = false">
@@ -198,18 +198,12 @@ onMounted(() => void loadRecentTasks());
 </template>
 
 <style scoped lang="scss">
-.workspace { margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl); }
+
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-xl); }
 .page-title { display: flex; align-items: center; gap: var(--space-md); }
 .page-title h1 { margin: 0; font-size: var(--text-2xl); font-weight: 650; }
 .page-title > span { border-left: 1px solid var(--color-rule); padding-left: var(--space-md); color: var(--color-muted); font-size: var(--text-xs); }
 .import-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 2.5rem; padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-control); color: var(--color-accent-ink); background: var(--color-accent); font-weight: 600; white-space: nowrap; }
-.library-toolbar { display: flex; align-items: center; gap: var(--space-lg); margin-bottom: var(--space-md); min-height: 2.75rem; }
-.library-toolbar a, .library-toolbar button, .current-view { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.75rem; color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; }
-.library-toolbar button { padding: 0; border: 0; background: transparent; }
-.library-toolbar a { margin-left: auto; }
-.current-view { color: var(--color-ink); font-weight: 600; }
-.current-view > span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
 .import-outcome { margin-top: var(--space-xl); }
 .history-error { color: var(--color-error); font-size: var(--text-sm); }
 .task-history { margin-bottom: var(--space-lg); }
@@ -218,6 +212,16 @@ onMounted(() => void loadRecentTasks());
 .task-history-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .task-history-item b { flex-shrink: 0; font-weight: 500; }
 .task-history-item.is-selected { color: var(--color-accent); background: var(--color-accent-soft); }
-@media (max-width: 68rem) { .workspace { margin-left: 0; } }
-@media (max-width: 42rem) { .workspace { padding: var(--space-lg) var(--space-md); } .page-title > span { display: none; } .library-toolbar { gap: var(--space-md); } .import-action { min-height: 2.75rem; } }
+
+@media (max-width: 42rem) { .page-title > span { display: none; } .import-action { min-height: 2.75rem; } }
+.library-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 28px; }
+.library-toolbar > * { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: start; gap: 12px; min-width: 0; min-height: 82px; margin: 0; padding: 18px 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; color: var(--color-ink-2); font-size: 12px; font-weight: 500; text-align: left; text-decoration: none; transition: border-color 180ms, background 180ms; }
+.library-toolbar > *:hover { background: var(--color-paper); border-color: var(--color-rule-2); }
+.library-toolbar > * > svg:first-child { box-sizing: content-box; padding: 9px; border-radius: 9px; color: #8a68cb; background: #f1edf8; flex-shrink: 0; }
+.library-toolbar > a > svg:first-child { color: #5488cc; background: #edf3fb; }
+.library-toolbar > button > svg:first-child { color: #bd8639; background: #fbf4e8; }
+.library-toolbar > a > svg:last-child { margin-left: auto; color: var(--color-faint); }
+.library-toolbar > button > span:last-child:not(:first-of-type) { margin-left: auto; color: var(--color-muted); font-size: 11px; }
+.current-view > span { width: auto; height: auto; border-radius: 0; background: transparent; }
+@media (max-width: 48rem) { .library-toolbar { gap: 10px; } .library-toolbar > * { flex-direction: column; justify-content: center; gap: 10px; padding: 16px 8px; font-size: 11px; } .library-toolbar > a > svg:last-child { display: none; } .library-toolbar > button > span:last-child:not(:first-of-type) { position: absolute; top: 6px; right: 10px; } }
 </style>

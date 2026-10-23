@@ -13,7 +13,7 @@ onMounted(refresh);
 </script>
 <template>
  <section class="answer-panel">
-  <header><div><span>Stage 11.1</span><h2>回答与引用实验</h2><p>固定 5 题，逐题保存回答得分、知识依据和引用完整性；模型契约变化后可做基线/候选比较。</p></div><button class="icon-button" title="刷新" @click="refresh"><RefreshCw :size="16"/></button></header>
+  <header><div><span>Stage 11.1</span><h1>回答与引用实验</h1><p>固定 5 题，逐题保存回答得分、知识依据和引用完整性；模型契约变化后可做基线/候选比较。</p></div><button class="icon-button" title="刷新" @click="refresh"><RefreshCw :size="16"/></button></header>
   <div class="answer-start"><input v-model="name" maxlength="100" aria-label="实验名称"><button @click="start" :disabled="busy"><Play :size="15"/>启动实验</button></div>
   <p v-if="error" class="error-banner" role="alert">{{ error }}</p>
   <div class="answer-runs" aria-live="polite"><article v-for="item in runs" :key="item.run.runId" :class="{selected:item.run.runId===baseline||item.run.runId===candidate}"><div><strong>{{ item.run.name }}</strong><small>{{ item.run.status }} · {{ item.succeededCaseCount }}/{{ item.run.totalCaseCount }} · {{ item.run.modelName }}</small></div><div class="run-actions"><button title="设为基线" @click="baseline=item.run.runId"><Scale :size="14"/>基线</button><button title="设为候选" @click="candidate=item.run.runId"><Check :size="14"/>候选</button><button v-if="item.run.status!=='SUCCEEDED'" title="恢复" @click="resume(item.run.runId)"><RefreshCw :size="14"/></button></div><dl v-if="item.run.report"><div><dt>通过率</dt><dd>{{ (item.run.report.passRate*100).toFixed(1) }}%</dd></div><div><dt>引用完整</dt><dd>{{ (item.run.report.citationCompleteness*100).toFixed(1) }}%</dd></div><div><dt>平均分</dt><dd>{{ item.run.report.averageOverallScore.toFixed(1) }}</dd></div></dl></article></div>

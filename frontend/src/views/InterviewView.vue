@@ -180,6 +180,7 @@ function handleAssistantScheduled(): void {
         @start="handleStart"
         @start-project-deep-dive="handleProjectDeepDiveStart"
       />
+      <div class="interview-records">
       <InterviewHistoryPanel
         :sessions="recentSessions"
         :loading="recentSessionsLoading"
@@ -191,6 +192,7 @@ function handleAssistantScheduled(): void {
         :session-ids="recentSessionIds"
         @open-session="handleReviewPathOpen"
       />
+      </div>
     </template>
 
     <template v-else>
@@ -299,9 +301,9 @@ function handleAssistantScheduled(): void {
 .interview-workspace {
   display: grid;
   gap: var(--space-md);
-  width: auto;
-  margin-left: var(--workspace-rail);
-  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
+
+
+
 }
 
 .error-banner,
@@ -354,18 +356,9 @@ function handleAssistantScheduled(): void {
   }
 }
 
-@media (max-width: 68rem) {
-  .interview-workspace {
-    margin-left: 0;
-  }
-}
 
-@media (max-width: 40rem) {
-  .interview-workspace {
-    width: calc(100% - (var(--space-md) * 2));
-    margin-inline: auto;
-    padding-inline: 0;
-    padding-block: var(--space-md) var(--space-xl);
-  }
-}
+
+
+.interview-records { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); gap: 24px; margin-top: 16px; }
+@media (max-width: 78rem) { .interview-records { grid-template-columns: 1fr; } }
 </style>

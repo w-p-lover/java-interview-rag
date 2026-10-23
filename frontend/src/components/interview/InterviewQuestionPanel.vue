@@ -107,10 +107,11 @@ function handleVoiceTranscript(transcript: string): void {
   display: grid;
   gap: var(--space-lg);
   min-width: 0;
-  padding: var(--space-xl) var(--space-2xl);
+  padding: 24px;
+  border: 1px solid var(--color-rule);
   background: var(--color-surface);
   border-radius: var(--radius-surface);
-  box-shadow: var(--shadow-whisper);
+  box-shadow: none;
 }
 
 .question-header,
@@ -132,8 +133,8 @@ function handleVoiceTranscript(transcript: string): void {
 
 .question-number {
   display: inline-grid;
-  min-width: 4.25rem;
-  min-height: 2.5rem;
+  min-width: 42px;
+  min-height: 32px;
   place-items: center;
   border: var(--rule-thin) solid var(--color-ink);
   color: var(--color-ink) !important;
@@ -142,7 +143,7 @@ function handleVoiceTranscript(transcript: string): void {
   font-size: var(--text-lg) !important;
   font-weight: 800;
   line-height: 1;
-  transform: rotate(-1deg);
+  border-radius: 7px;
 }
 
 .question-header span,

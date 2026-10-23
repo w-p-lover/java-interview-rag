@@ -1,0 +1,106 @@
+/* 与 Square UI Taskplus 对齐的应用内容层；宽度只在这里维护。 */
+.app-content main#main-content {
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 36px;
+}
+.app-content #main-content > :is(.page-heading, .bank-heading, .review-heading, .answer-heading, .observability-heading, .feedback-heading) { min-height: 38px; padding: 0; margin: 0 0 28px; border: 0; }
+.app-content #main-content h1 { font-size: 25px; font-weight: 650; line-height: 1.35; letter-spacing: -.5px; }
+.app-content #main-content :is(.provider-heading, .experiment-panel > .page-heading) { padding: 0 0 24px; margin: 0; border: 0; }
+.app-content #main-content :is(.provider-heading, .feedback-heading, .observability-heading) > div > span { display: none; }
+.app-content #main-content :is(.provider-heading, .experiment-panel > .page-heading) h1 { margin: 0; }
+.app-content #main-content :is(.primary-action, .secondary-action, .primary-button, .save-button, .refresh-button, .icon-action, .icon-button, .import-action) { min-height: 38px; font-size: 12px; font-weight: 500; border-radius: 7px; }
+.app-content #main-content :is(.icon-action, .icon-button) { width: 38px; height: 38px; padding: 0; }
+.app-content #main-content :is(.field input, .field select, .defaults select) { height: 40px; min-height: 40px; border-color: var(--color-rule-2); font-size: 12px; }
+.app-content #main-content :is(.error-banner, .error-message, .success-message) { padding: 10px 14px; border-radius: 7px; font-size: 12px; overflow-wrap: anywhere; }
+.app-content #main-content :is(.operations-section, .candidate-workspace, .defaults, .provider-list, .run-list, .comparison) { min-width: 0; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; }
+.app-content #main-content :is(.operations-section, .candidate-workspace) > header { padding-bottom: 16px; border-bottom: 1px solid var(--color-rule); }
+.app-content #main-content :is(.operations-section, .candidate-workspace) h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.app-content #main-content :is(.operations-section, .candidate-workspace) > header span { font-size: 11px; font-weight: 400; }
+.app-content #main-content :is(.operations-table-wrap, .table-wrap) { border: 1px solid var(--color-rule); border-radius: 8px; }
+.app-content #main-content table { font-size: 12px; }
+.app-content #main-content :is(th, td) { padding: 12px 14px; border-color: var(--color-rule); }
+.app-content #main-content thead { background: var(--color-paper); }
+.app-content #main-content thead th { color: var(--color-muted); font-weight: 500; }
+.app-content #main-content tbody tr:hover { background: #fafbfc; }
+.app-content #main-content :is(.metric-cards, .task-metrics, .feedback-summary) { gap: 12px; }
+.app-content #main-content .metric-card { min-height: 112px; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; box-shadow: none; }
+.app-content #main-content :is(.task-metrics, .feedback-summary) article { padding: 14px; border-color: var(--color-rule); background: var(--color-paper); }
+.app-content #main-content :is(.task-metrics, .feedback-summary) strong { font-family: var(--font-body); font-size: 24px; font-weight: 500; }
+.app-content #main-content > :is(.empty-state, .loading-state) { min-height: 120px; font-size: 12px; }
+.app-content #main-content .defaults { background: var(--color-paper); margin-bottom: 24px; }
+.app-content #main-content .provider-panel { gap: 24px; }
+.app-content #main-content .start-band { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.app-content #main-content .experiment-panel { gap: 24px; }
+.app-content #main-content .heading-mark { color: #8a68cb; background: #f0ecf7; border: 1px solid #e5def0; width: 40px; height: 40px; }
+.app-content #main-content .experiment-panel > .page-heading span { display: none; }
+.app-content #main-content .experiment-panel > .page-heading p { margin-top: 6px; font-size: 12px; color: var(--color-muted); }
+.app-content #main-content .feedback-card { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; }
+.app-content #main-content .feedback-card textarea { border-radius: 7px; border-color: var(--color-rule-2); background: var(--color-paper); }
+.app-content #main-content .history { align-content: start; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.app-content #main-content .history__heading h2 { font-size: 15px; }
+.app-content #main-content .history__heading span { display: none; }
+.app-content #main-content .history__state { padding-block: 24px; text-align: center; font-size: 12px; }
+.app-content #main-content .history__error { font-size: 12px; }
+.app-content #main-content .history__list li { padding: 14px 0; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; }
+.app-content #main-content .history__result { grid-column: 2; grid-row: auto; justify-items: start; }
+.app-content #main-content .history__list button { grid-column: 3; grid-row: auto; min-width: 60px; min-height: 34px; padding-inline: 10px; font-size: 11px; font-weight: 500; }
+.app-content #main-content .review-path { align-content: start; margin-top: 0; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; gap: 14px; }
+.app-content #main-content .review-path__heading { flex-wrap: wrap; }
+.app-content #main-content .review-path__title h2 { font-size: 15px; }
+.app-content #main-content .review-path__title p { display: none; }
+.app-content #main-content .review-path__scope { font-size: 11px; }
+.app-content #main-content .review-path__mark { color: #43987c; background: #edf5f0; }
+.app-content #main-content .review-path__action { min-height: 34px; font-size: 11px; font-weight: 500; border-color: var(--color-rule-2); }
+.app-content #main-content .record-section, .app-content #main-content .version-section { border: 1px solid var(--color-rule); border-radius: 10px; padding: 22px; }
+@media (max-width: 78rem) { .app-content main#main-content { padding: 28px; } }
+@media (max-width: 60rem) { .app-content main#main-content { padding: 28px; } }
+@media (max-width: 40rem) { .app-content main#main-content { padding: 24px 20px 36px; } .app-content #main-content h1 { font-size: 23px; } .app-content #main-content :is(.metric-cards, .task-metrics, .feedback-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .app-content #main-content :is(.operations-section, .candidate-workspace, .defaults, .provider-list, .run-list, .comparison) { padding: 18px; } }
+
+.app-content main#main-content:focus { outline: none; }
+.app-content #main-content.review-center > .review-heading { margin-bottom: 0; }
+
+.app-content #main-content .resume-content { display: grid; gap: 24px; align-content: start; }
+.app-content #main-content .resume-content > :is(.error-message, .success-message) { margin: 0; }
+.app-content #main-content .resume-content .comparison { margin-top: 0; }
+.app-content #main-content :is(.record-section, .version-section, .resume-content .comparison) .empty-state { min-height: 0; margin: 0; padding: 24px 0; font-size: 12px; }
+.app-content #main-content :is(.record-section, .version-section) .section-heading { padding-bottom: 14px; border-color: var(--color-rule); }
+.app-content #main-content :is(.record-section, .version-section) h2 { font-size: 15px; font-weight: 600; }
+.app-content #main-content .metric-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app-content #main-content .metric-card { position: relative; gap: 8px; }
+.app-content #main-content .metric-card > svg { position: absolute; right: 18px; top: 18px; width: 32px; height: 32px; padding: 7px; border: 1px solid var(--color-rule); border-radius: 8px; color: #737780; background: var(--color-paper); }
+.app-content #main-content .metric-card > span { padding-right: 40px; font-size: 12px; }
+.app-content #main-content .metric-card strong { font: 500 26px var(--font-body); }
+.app-content #main-content .metric-card small { font-size: 11px; }
+.app-content #main-content .observability-heading { margin-bottom: 0; }
+.app-content #main-content .operations-section { gap: 18px; }
+.app-content #main-content .operations-section > header span { display: none; }
+@media (max-width: 40rem) { .app-content #main-content .metric-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .app-content #main-content .metric-card { padding: 16px; } .app-content #main-content .metric-card > svg { width: 26px; height: 26px; padding: 5px; top: 12px; right: 12px; } }
+
+.app-content #main-content.evaluation-workspace :is(.run-section, .comparison-section) { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.app-content #main-content.evaluation-workspace :is(.run-section, .comparison-section) h2 { font-size: 15px; font-weight: 600; }
+.app-content #main-content.evaluation-workspace :is(.run-section, .comparison-section) header p { margin-top: 6px; color: var(--color-muted); font-size: 11px; }
+.app-content #main-content.evaluation-workspace .empty-row { min-height: 96px; font-size: 12px; border-color: var(--color-rule); }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) { padding: 0; border-top: 0; min-height: 0; }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) > header h1 { margin: 0; }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) > header span { display: none; }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) > header p { font-size: 12px; color: var(--color-muted); }
+.app-content #main-content.evaluation-workspace :is(.answer-start, .start-row) { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) input { min-height: 40px; flex: 1; border: 1px solid var(--color-rule-2); border-radius: 7px; background: white; font-size: 12px; }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) button { min-height: 36px; border: 1px solid var(--color-rule-2); border-radius: 7px; font-size: 12px; }
+.app-content #main-content.evaluation-workspace :is(.answer-start, .start-row) button { padding-inline: 16px; color: white; background: var(--color-accent); border-color: var(--color-accent); }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) article { border-radius: 8px; padding: 20px; background: white; }
+.app-content #main-content.evaluation-workspace :is(.answer-compare, .compare) { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.app-content #main-content.evaluation-workspace .selection-actions button.selected { color: var(--color-ink); }
+.app-content #main-content.evaluation-workspace .run-button { min-height: 40px; font-size: 12px; font-weight: 500; }
+.app-content #main-content.evaluation-workspace .experiment-panel > .page-heading { padding-bottom: 0; }
+
+.app-content #main-content.feedback-workspace > .feedback-heading { margin-bottom: 0; }
+.app-content #main-content .feedback-layout .empty-state { min-height: 108px; font-size: 12px; }
+.app-content #main-content .feedback-layout .candidate-workspace { width: 100%; max-width: none; }
+.app-content #main-content .feedback-layout .candidate-workspace header span { font-size: 11px; }
+.app-content #main-content .provider-layout .defaults { grid-template-columns: 1fr; gap: 20px; margin: 0; }
+.app-content #main-content .provider-layout .defaults-copy { grid-column: auto; }
+.app-content #main-content .provider-layout .provider-list { padding-block: 4px; }

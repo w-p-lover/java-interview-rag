@@ -51,8 +51,8 @@ function formatTime(value: string): string {
 </script>
 
 <template>
-  <main id="observability-overview" class="observability-workspace" tabindex="-1">
-    <header class="observability-heading">
+  <main id="main-content" class="observability-workspace" tabindex="-1">
+    <header id="observability-overview" class="observability-heading" tabindex="-1">
       <div>
         <span>当前实例 · 只读</span>
         <h1>运行观测</h1>
@@ -229,7 +229,7 @@ function formatTime(value: string): string {
 </template>
 
 <style scoped lang="scss">
-.observability-workspace { display: grid; gap: var(--space-xl); margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl); }
+.observability-workspace { display: grid; gap: var(--space-xl);   }
 .observability-heading, .observability-heading > div, .operations-section > header, .metric-card { display: flex; }
 .observability-heading, .operations-section > header { align-items: end; justify-content: space-between; gap: var(--space-lg); padding-bottom: var(--space-lg); border-bottom: var(--rule-thin) solid var(--color-rule-2); }
 .observability-heading > div, .operations-section > header > div { flex-direction: column; gap: var(--space-2xs); }
@@ -271,9 +271,9 @@ code { color: var(--color-ink); font-family: var(--font-mono); font-size: var(--
 .empty-state, .loading-state { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 16rem; color: var(--color-muted); }
 .empty-state svg { color: var(--color-accent); }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (max-width: 68rem) { .observability-workspace { margin-left: 0; } }
+
 @media (max-width: 68rem) { .task-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 42rem) { .observability-workspace { width: calc(100% - (var(--space-md) * 2)); margin-inline: auto; padding: var(--space-lg) 0 var(--space-xl); } .observability-heading { align-items: start; flex-direction: column; } .metric-cards, .task-metrics { grid-template-columns: 1fr; } .metric-card { min-height: auto; } }
+@media (max-width: 42rem) { .observability-heading { align-items: start; flex-direction: column; } .metric-cards, .task-metrics { grid-template-columns: 1fr; } .metric-card { min-height: auto; } }
 @media (max-width: 68rem) { .feedback-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 42rem) { .feedback-summary { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .spinning { animation: none; } }

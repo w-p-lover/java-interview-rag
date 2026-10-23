@@ -90,12 +90,17 @@ function exportReport(): void {
 
 <style scoped lang="scss">
 .report-card {
+  --color-graphite: #f6f7f9;
+  --color-graphite-2: #e8eaef;
+  --color-graphite-text: var(--color-ink);
+  --color-graphite-muted: var(--color-muted);
+  border: 1px solid var(--color-rule);
   display: grid;
   gap: var(--space-xl);
   padding: var(--space-xl);
   border-radius: var(--radius-surface);
   background: var(--color-surface);
-  box-shadow: var(--shadow-whisper);
+  box-shadow: none;
 }
 
 header,
@@ -173,7 +178,7 @@ button {
 }
 
 .report-score strong {
-  color: var(--color-info-rule);
+  color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-display-s);
   letter-spacing: 0;

@@ -233,4 +233,10 @@ header strong {
     animation: none;
   }
 }
+.search-panel { min-height: 180px; border: 1px solid var(--color-rule); border-radius: 10px; padding: 24px; }
+h2 { font-size: 15px; }
+.search-empty { align-items: center; margin: 0; padding: 12px; min-height: 130px; justify-content: center; }
+.search-empty svg { color: #5488cc; }
+.search-empty h2 { font-size: 14px; }
+.search-empty p { font-size: 12px; }
 </style>

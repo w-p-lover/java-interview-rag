@@ -37,5 +37,14 @@
     "nav": "N9",
     "footer": "none",
     "brief": "Java 求职者专注模拟面试与复习工作区"
+  },
+  {
+    "date": "2026-10-23",
+    "macrostructure": "Square UI Taskplus application frame",
+    "theme": "Light neutral with black actions and colored line icons",
+    "enrichment": "short transitions and shimmer action",
+    "nav": "216px gray rail / compact horizontal nav",
+    "footer": "none",
+    "brief": "按用户要求重做10个工作区，以UINice收录的Square UI Dashboard 5为主参考，保留原业务文案。"
   }
 ]

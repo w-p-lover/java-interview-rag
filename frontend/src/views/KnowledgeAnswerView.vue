@@ -258,8 +258,8 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
 <style scoped lang="scss">
 .answer-workspace {
   display: grid;
-  margin-left: var(--workspace-rail);
-  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
+
+
 }
 
 .answer-heading {
@@ -344,11 +344,7 @@ h1 {
 }
 
 
-@media (max-width: 68rem) {
-  .answer-workspace {
-    margin-left: 0;
-  }
-}
+
 
 @media (max-width: 58rem) {
   .answer-heading {
@@ -365,11 +361,7 @@ h1 {
 }
 
 @media (max-width: 40rem) {
-  .answer-workspace {
-    width: calc(100% - (var(--space-md) * 2));
-    margin-inline: auto;
-    padding: var(--space-lg) 0 var(--space-xl);
-  }
+
 
   h1 {
     font-size: var(--text-xl);
@@ -402,4 +394,9 @@ h1 {
 .review-error { color: var(--color-error); font-size: var(--text-xs); margin-top: var(--space-lg); }
 .mode-switch::before { content: ""; position: absolute; z-index: -1; inset: var(--space-2xs) auto var(--space-2xs) var(--space-2xs); width: calc((100% - var(--space-2xs) * 2) / 3); border: 1px solid var(--color-rule); border-radius: 999px; background: var(--color-surface); transform: translateX(calc(var(--mode-index) * 100%)); transition: transform 220ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .mode-switch::before { transition: none; } }
+.answer-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.mode-switch { width: fit-content; grid-template-columns: repeat(3, minmax(100px, 1fr)); border: 0; padding: 4px; border-radius: 8px; background: var(--color-paper-2); margin-bottom: 28px; }
+.mode-switch button { min-height: 34px; padding-inline: 16px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+.mode-switch::before { border-radius: 6px; border-color: #e1e3e7; box-shadow: 0 1px 3px #20212408; }
+@media (max-width: 40rem) { .mode-switch { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); } .mode-switch button { padding-inline: 8px; gap: 6px; } }
 </style>

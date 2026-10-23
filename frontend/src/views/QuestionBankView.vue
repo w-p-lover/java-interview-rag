@@ -94,6 +94,8 @@ function refresh(): void {
   <main id="main-content" class="question-bank" tabindex="-1">
     <header class="bank-heading"><h1>知识题库</h1><button type="button" class="icon-action" :disabled="busy || loading" aria-label="刷新题库" title="刷新题库" @click="refresh"><RefreshCw :size="19" aria-hidden="true" /></button></header>
 
+    <div class="bank-layout">
+    <aside class="bank-sidebar">
     <section id="bank-configuration" class="configuration" aria-label="资料与出题配置" tabindex="-1">
       <div class="field source-field"><label for="bank-source">知识资料</label><select id="bank-source" v-model="source" :disabled="documentsLoading || busy"><option value="" disabled>选择知识资料</option><option v-if="source && !currentDocument" :value="source">{{ source }}（不可用）</option><option v-for="document in documents" :key="document.source" :value="document.source">{{ document.source }}</option></select></div>
       <div class="field"><label for="bank-skill">Skill</label><select id="bank-skill" v-model="config.skill" :disabled="busy"><option v-for="option in skillOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></div>
@@ -128,6 +130,7 @@ function refresh(): void {
       </ul>
     </section>
 
+    </aside>
     <section id="bank-questions" class="questions-section" aria-labelledby="bank-questions-title" tabindex="-1">
       <header class="section-heading"><h2 id="bank-questions-title">题目 · {{ questions.length }}</h2><button type="button" class="secondary-action" :disabled="busy || !currentDocument" @click="openEditor(null)"><Plus :size="17" aria-hidden="true" />手工草稿</button></header>
       <div class="filters">
@@ -142,12 +145,13 @@ function refresh(): void {
       <p v-if="!validSessionCapacity" class="capacity-message" role="status">正式面试首轮为 3–8 题，含固定追问最多 8 题。</p>
     </section>
 
+    </div>
     <QuestionBankEditor v-if="editorOpen" :key="editing?.id ?? 'new'" :question="editing" :busy="busy" :error="editorError" @save="save" @close="editorOpen = false; editorError = ''" />
   </main>
 </template>
 
 <style scoped lang="scss">
-.question-bank { min-width: 0; margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-3xl); }
+.question-bank { min-width: 0; }
 .bank-heading, .section-heading, .configuration-footer, .configuration-actions, .session-actions, .session-actions > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .bank-heading { padding-bottom: var(--space-lg); border-bottom: 0; }
 .bank-heading h1 { margin: 0; font-family: var(--font-body); font-size: var(--text-2xl); letter-spacing: 0; }
@@ -179,6 +183,22 @@ function refresh(): void {
 .error-message { padding: var(--space-sm) var(--space-md); border: var(--rule-thin) solid var(--color-error-rule); color: var(--color-error); background: var(--color-error-soft); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .empty-state, .capacity-message { margin-bottom: 0; color: var(--color-muted); font-size: var(--text-sm); }
 @media (max-width: 68rem) { .configuration { grid-template-columns: repeat(2, minmax(0, 1fr)); } .source-field { grid-column: 1 / -1; } }
-@media (max-width: 48rem) { .question-bank { width: 100%; padding: var(--space-lg) var(--space-md); } .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .session-actions > div { width: 100%; } .session-actions > div > button { flex: 1; padding-inline: var(--space-sm); } }
-@media (max-width: 68rem) { .question-bank { margin-left: 0; } }
+@media (max-width: 48rem) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .session-actions > div { width: 100%; } .session-actions > div > button { flex: 1; padding-inline: var(--space-sm); } }
+
+.bank-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 12px; }
+.bank-sidebar { display: grid; gap: 20px; min-width: 0; }
+.configuration { grid-template-columns: 1fr 1fr; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.source-field { grid-column: 1 / -1; }
+.configuration-actions { margin-left: 0; width: 100%; }
+.configuration-actions button { flex: 1; padding-inline: 8px; font-size: 12px; }
+.task-section { padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.task-main, .task-details { padding-right: 0; gap: 6px; font-size: 11px; }
+.task-main { flex-direction: column; align-items: start; }
+.resume-action { position: static; margin-top: 12px; }
+.questions-section { min-width: 0; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.filters { grid-template-columns: 1fr 1fr; gap: 14px; margin-block: 20px; }
+.section-heading h2 { font-size: 15px; }
+.session-actions { gap: 16px; }
+@media (max-width: 78rem) { .bank-layout { grid-template-columns: 1fr; } .bank-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); align-items: start; } .configuration { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 48rem) { .bank-sidebar { grid-template-columns: 1fr; } .questions-section, .configuration, .task-section { padding: 18px; } }
 </style>

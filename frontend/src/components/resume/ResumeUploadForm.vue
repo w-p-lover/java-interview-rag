@@ -117,4 +117,14 @@ defineExpose({ clearFile });
 .primary-action { justify-content: center; gap: var(--space-xs); min-height: 2.75rem; padding-inline: var(--space-md); border: var(--rule-thin) solid var(--color-accent); border-radius: var(--radius-control); color: var(--color-accent-ink); background: var(--color-accent); font-weight: 700; white-space: nowrap; }
 @media (max-width: 68rem) { .upload-form { flex-wrap: wrap; } .privacy-toggle { flex: 1 1 auto; } }
 @media (max-width: 40rem) { .section-heading { align-items: stretch; flex-direction: column; } .mode-switch button { flex: 1; } .upload-form { align-items: stretch; flex-direction: column; } .field, .file-picker, .privacy-toggle, .primary-action { flex: none; width: 100%; } .privacy-toggle small { white-space: normal; } }
+.upload-section { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.section-heading { align-items: stretch; flex-direction: column; gap: 16px; }
+.section-heading h2 { font-size: 15px; }
+.section-heading p { font-size: 11px; }
+.mode-switch button { flex: 1; }
+.upload-form { align-items: stretch; flex-direction: column; gap: 18px; margin-top: 24px; }
+.field, .file-picker, .privacy-toggle, .primary-action { flex: none; width: 100%; }
+.file-picker { min-height: 96px; flex-direction: column; gap: 10px; background: white; font-size: 11px; }
+.privacy-toggle { align-items: start; }
+.privacy-toggle small { white-space: normal; font-size: 10px; line-height: 1.7; }
 </style>
