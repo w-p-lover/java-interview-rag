@@ -230,4 +230,4 @@ flowchart TD
 
 ## 下一课
 
-下一正文RAG09：流式与同步如何结束，对应导航第17项。主要入口拟为`RagAnswerService.streamAnswer/callWithTimeout`、`RagAnswerController.stream`、`frontend/src/api/knowledge.ts`的`streamKnowledgeQuestion`；讲sources/delta/complete、句后引用分片等待、固定截止、客户端取消及失败后来源保留。本轮只定位下一课方法并读取RagAnswerStreamEvent结构，尚未核实完整SSE执行链，不把JRAG-008历史验收当当前运行结果。
+接续正文已于2026-10-23交付：[RAG09：流式、同步、终态、截止与取消](RAG-09-流式同步终态截止与取消.md)，90分钟，对应导航第17项。沿`RagAnswerService.streamAnswer/callWithTimeout`、`RagAnswerController.stream`、`frontend/src/api/knowledge.ts`的`streamKnowledgeQuestion`，讲sources/delta/complete、句后引用分片等待、固定截止、取消及失败后来源保留；区分本地终止与远端停工，不把JRAG-008历史验收当当前运行结果。
