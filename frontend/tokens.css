@@ -10,8 +10,8 @@
   --color-ink-2: #42464d;
   --color-muted: #626873;
   --color-faint: #6c727d;
-  --color-rule: #dfe3e9;
-  --color-rule-2: #cfd5de;
+  --color-rule: #c8d1de;
+  --color-rule-2: #a2afc1;
   --color-accent: #202124;
   --color-accent-strong: #08090b;
   --color-accent-soft: #f1f2f4;
@@ -57,7 +57,7 @@
   --color-coral-soft: #f8e6df;
   --scene-image: url('/backgrounds/astral-snow.webp');
   --scene-veil: rgb(239 244 249 / .38);
-  --scene-heading-opacity: .68;
+  --scene-heading-opacity: .5;
   --rail-surface: rgb(248 250 253 / .93);
   --shimmer-color: rgb(255 255 255 / .36);
   --gloss-color: #ffffff21;

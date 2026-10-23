@@ -21,7 +21,7 @@ function toggleTheme(): void {
 </template>
 
 <style scoped>
-.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-shrink: 0; min-height: 34px; padding: 5px 10px; border: 1px solid var(--color-rule-2); border-radius: 7px; color: var(--color-ink-2); background: var(--color-surface); font-size: 13px; transition: background-color 180ms var(--ease-out); }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-shrink: 0; min-height: 34px; padding: 5px 10px; border: 1px solid var(--color-muted); border-radius: 7px; color: var(--color-ink); background: var(--color-paper-2); font-size: 13px; transition: background-color 180ms var(--ease-out); }
 .theme-toggle:hover { background: var(--color-paper-2); }
 @media (max-width: 30rem) { .theme-toggle { width: 34px; padding: 0; } .theme-toggle span { display: none; } }
 </style>

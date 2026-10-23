@@ -202,8 +202,8 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-.workspace-header { position: sticky; top: 24px; height: calc(100dvh - 48px); min-height: 580px; }
-.header-inner { display: flex; flex-direction: column; height: 100%; padding: 0 10px 10px; border: 1px solid var(--color-rule); border-radius: 12px; background: var(--rail-surface); }
+.workspace-header { min-width: 0; min-height: 0; }
+.header-inner { display: flex; flex-direction: column; height: 100%; padding: 0 10px 10px; border: 1px solid var(--color-rule-2); border-radius: 12px; background: var(--rail-surface); }
 .brand { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px; color: var(--color-ink); text-decoration: none; }
 .brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 8px; color: var(--color-accent-ink); background: var(--color-accent); font: 700 13px var(--font-mono); }
 .brand strong { font-size: 16px; font-weight: 650; }
@@ -227,8 +227,8 @@ onUnmounted(() => {
 .has-indicator .nav-link[aria-current="page"] { background: transparent; border-color: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .nav-indicator, .nav-link, .nav-link svg { transition: none; } }
 @media (max-width: 60rem) {
- .workspace-header { position: relative; top: 0; height: auto; min-height: 0; margin-bottom: 12px; }
- .header-inner { display: grid; grid-template-columns: 1fr auto; padding: 0 4px; }
+ .workspace-header { flex-shrink: 0; margin-bottom: 12px; }
+ .header-inner { display: grid; grid-template-columns: 1fr auto; height: auto; padding: 0 4px; }
  .brand { min-height: 48px; padding-left: 4px; }
  .search-trigger { grid-column: 2; grid-row: 1; margin: 0; min-height: 38px; align-self: center; }
  .header-links { grid-column: 1 / -1; flex-direction: row; margin-top: 8px; gap: 4px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
