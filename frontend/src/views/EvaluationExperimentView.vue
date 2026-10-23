@@ -15,7 +15,7 @@ import ScoreStabilityPanel from "@/components/evaluation/ScoreStabilityPanel.vue
 </template>
 
 <style scoped>
-.evaluation-workspace { margin-left: var(--workspace-rail); padding: var(--space-xl) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-2xl); }
+.evaluation-workspace { margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl); }
 @media (max-width: 68rem) { .evaluation-workspace { margin-left: 0; } }
 @media (max-width: 42rem) { .evaluation-workspace { width: calc(100% - (var(--space-md) * 2)); margin-inline: auto; padding: var(--space-lg) 0 var(--space-xl); } }
 </style>

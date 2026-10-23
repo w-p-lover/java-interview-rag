@@ -149,9 +149,9 @@ function refresh(): void {
 </template>
 
 <style scoped lang="scss">
-.question-bank { width: min(calc(100% - (var(--space-xl) * 2)), 78rem); margin-inline: auto; padding-block: var(--space-xl) var(--space-3xl); }
+.question-bank { min-width: 0; margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-3xl); }
 .bank-heading, .section-heading, .configuration-footer, .configuration-actions, .session-actions, .session-actions > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-.bank-heading { padding-bottom: var(--space-lg); border-bottom: var(--rule-thin) solid var(--color-rule-2); }
+.bank-heading { padding-bottom: var(--space-lg); border-bottom: 0; }
 .bank-heading h1 { margin: 0; font-family: var(--font-body); font-size: var(--text-2xl); letter-spacing: 0; }
 .section-heading h2 { margin: 0; font-family: var(--font-body); font-size: var(--text-lg); }
 .configuration { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(9rem, 1fr)) repeat(2, minmax(7rem, 0.7fr)); gap: var(--space-md); padding-block: var(--space-lg); }
@@ -181,5 +181,6 @@ function refresh(): void {
 .error-message { padding: var(--space-sm) var(--space-md); border: var(--rule-thin) solid var(--color-error-rule); color: var(--color-error); background: var(--color-error-soft); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .empty-state, .capacity-message { margin-bottom: 0; color: var(--color-muted); font-size: var(--text-sm); }
 @media (max-width: 68rem) { .configuration { grid-template-columns: repeat(2, minmax(0, 1fr)); } .source-field { grid-column: 1 / -1; } }
-@media (max-width: 48rem) { .question-bank { width: calc(100% - (var(--space-md) * 2)); padding-top: var(--space-lg); } .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .session-actions > div { width: 100%; } .session-actions > div > button { flex: 1; padding-inline: var(--space-sm); } }
+@media (max-width: 48rem) { .question-bank { width: 100%; padding: var(--space-lg) var(--space-md); } .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .session-actions > div { width: 100%; } .session-actions > div > button { flex: 1; padding-inline: var(--space-sm); } }
+@media (max-width: 68rem) { .question-bank { margin-left: 0; } }
 </style>

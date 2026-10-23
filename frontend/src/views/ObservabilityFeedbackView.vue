@@ -160,7 +160,7 @@ onMounted(() => { void load(); void loadCandidates(); });
 </template>
 
 <style scoped>
-.feedback-workspace { display: grid; gap: var(--space-xl); margin-left: var(--workspace-rail); padding: var(--space-xl) clamp(var(--space-lg), 4vw, var(--space-3xl)); }
+.feedback-workspace { display: grid; gap: var(--space-xl); margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter); }
 .feedback-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--space-lg); padding-bottom: var(--space-lg); border-bottom: var(--rule-thin) solid var(--color-rule-2); }
 .feedback-heading div { display: grid; gap: var(--space-2xs); }.feedback-heading span, .feedback-card span, .feedback-card small { color: var(--color-muted); font-size: var(--text-sm); }.feedback-heading h1 { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-2xl); }
 .diagnose-button { justify-self: start; min-height: 2.25rem; padding-inline: var(--space-sm); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); color: var(--color-ink-2); background: transparent; font: inherit; }

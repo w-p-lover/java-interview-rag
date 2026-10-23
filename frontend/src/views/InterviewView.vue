@@ -303,7 +303,7 @@ function handleAssistantScheduled(): void {
   gap: var(--space-md);
   width: auto;
   margin-left: var(--workspace-rail);
-  padding: var(--space-xl) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-2xl);
+  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
 }
 
 .error-banner,

@@ -231,7 +231,7 @@ function formatTime(value: string): string {
 </template>
 
 <style scoped lang="scss">
-.observability-workspace { display: grid; gap: var(--space-xl); margin-left: var(--workspace-rail); padding: var(--space-xl) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-2xl); }
+.observability-workspace { display: grid; gap: var(--space-xl); margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl); }
 .observability-heading, .observability-heading > div, .operations-section > header, .metric-card { display: flex; }
 .observability-heading, .operations-section > header { align-items: end; justify-content: space-between; gap: var(--space-lg); padding-bottom: var(--space-lg); border-bottom: var(--rule-thin) solid var(--color-rule-2); }
 .observability-heading > div, .operations-section > header > div { flex-direction: column; gap: var(--space-2xs); }

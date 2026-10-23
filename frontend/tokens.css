@@ -1,33 +1,27 @@
-/* Hallmark · macrostructure: Workbench · genre: modern-minimal product · theme: Mist & Graphite with studied rhythm (kirigaya.cn/home) · tone: soft + crafted · anchor hue: eucalyptus teal + smoky graphite · nav: N9 · footer: none (task interface)
- * Hallmark · enrichment: Tier-A file tabs + folio numerals
- * Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5
- * Hallmark · contrast: pass (40–41) · honest: pass (46) · chrome: pass (47) · tokens: pass (48)
- * Hallmark · responsive rules retained · manual slop review complete
- * Audience: 准备 Java 面试的后端求职者 · Use: 上传材料并完成专注模拟面试
- */
+/* 界面规范见 DESIGN.md；浅色内容区、克制的强调色与统一的控件层级。 */
 :root {
   color-scheme: light;
 
-  --color-paper: oklch(97.5% 0.008 205);
-  --color-paper-2: oklch(95.5% 0.012 205);
-  --color-paper-3: oklch(91.5% 0.018 205);
-  --color-surface: oklch(99.2% 0.006 205);
-  --color-ink: oklch(23% 0.018 235);
-  --color-ink-2: oklch(31% 0.02 230);
-  --color-muted: oklch(47% 0.02 220);
-  --color-faint: oklch(60% 0.018 215);
-  --color-rule: oklch(87% 0.018 205);
-  --color-rule-2: oklch(76% 0.025 205);
-  --color-accent: oklch(47% 0.065 205);
-  --color-accent-strong: oklch(41% 0.07 205);
-  --color-accent-soft: oklch(94% 0.018 205);
-  --color-accent-ink: oklch(98% 0.008 205);
-  --color-focus: oklch(50% 0.09 205);
-  --color-info: oklch(49% 0.06 205);
-  --color-info-soft: oklch(95% 0.016 205);
-  --color-info-rule: oklch(77% 0.04 205);
-  --color-signal-soft: oklch(95% 0.018 20);
-  --color-signal-rule: oklch(80% 0.035 20);
+  --color-paper: oklch(98.2% 0.003 265);
+  --color-paper-2: oklch(96.7% 0.004 265);
+  --color-paper-3: oklch(93% 0.006 265);
+  --color-surface: oklch(100% 0 0);
+  --color-ink: oklch(25% 0.015 265);
+  --color-ink-2: oklch(34% 0.014 265);
+  --color-muted: oklch(47% 0.015 265);
+  --color-faint: oklch(51% 0.014 265);
+  --color-rule: oklch(91.5% 0.006 265);
+  --color-rule-2: oklch(80% 0.01 265);
+  --color-accent: oklch(49% 0.17 275);
+  --color-accent-strong: oklch(43% 0.17 275);
+  --color-accent-soft: oklch(95.5% 0.02 275);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-focus: oklch(49% 0.17 275);
+  --color-info: oklch(45% 0.13 265);
+  --color-info-soft: oklch(97% 0.012 265);
+  --color-info-rule: oklch(81% 0.045 265);
+  --color-signal-soft: oklch(97% 0.006 265);
+  --color-signal-rule: oklch(85% 0.025 275);
   --color-graphite: oklch(30% 0.012 250);
   --color-graphite-2: oklch(35% 0.014 250);
   --color-workbench: oklch(39% 0.014 250);
@@ -47,8 +41,8 @@
   --color-shadow: oklch(26% 0.012 250 / 0.055);
   --color-shadow-soft: oklch(38% 0.014 250 / 0.04);
 
-  --font-display: "Bahnschrift", "Arial Narrow", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-body: "Aptos", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: var(--font-body);
+  --font-body: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", "SFMono-Regular", monospace;
 
   --space-3xs: 0.125rem;
@@ -61,7 +55,9 @@
   --space-2xl: 3rem;
   --space-3xl: 4.5rem;
   --space-4xl: 6rem;
-  --workspace-rail: 13rem;
+  --workspace-rail: 14rem;
+  --workspace-gutter: 2.5rem;
+  --workspace-top: 2.25rem;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -69,8 +65,8 @@
   --text-md: 1.125rem;
   --text-lg: 1.375rem;
   --text-xl: 1.75rem;
-  --text-2xl: 2.25rem;
-  --text-3xl: 2.75rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2rem;
   --text-display-s: 2.75rem;
   --text-display: 3.5rem;
 
@@ -83,10 +79,10 @@
 
   --rule-thin: 1px;
   --rule-focus: 2px;
-  --radius-control: 0.375rem;
-  --radius-surface: 0.5rem;
+  --radius-control: 0.5rem;
+  --radius-surface: 0.75rem;
   --radius-round: 999px;
-  --shadow-whisper: 0 1px 2px var(--color-shadow), 0 8px 22px var(--color-shadow-soft);
+  --shadow-whisper: 0 1px 3px var(--color-shadow);
 
   --z-base: 1;
   --z-raised: 10;

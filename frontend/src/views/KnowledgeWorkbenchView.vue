@@ -19,6 +19,7 @@ interface ImportPayload {
 const state = shallowRef<WorkbenchState>("idle");
 const result = shallowRef<MarkdownImportResponse | null>(null);
 const error = shallowRef("");
+const historyError = shallowRef("");
 const task = shallowRef<KnowledgeDocumentTaskResponse | null>(null);
 const recentTasks = shallowRef<KnowledgeDocumentTaskResponse[]>([]);
 let pollTimer: number | undefined;
@@ -80,6 +81,7 @@ async function pollTask(taskId: string): Promise<void> {
 }
 
 async function loadRecentTasks(): Promise<void> {
+  historyError.value = "";
   try {
     recentTasks.value = await getRecentKnowledgeDocumentTasks();
     const latest = recentTasks.value[0];
@@ -94,7 +96,7 @@ async function loadRecentTasks(): Promise<void> {
       }
     }
   } catch (requestError) {
-    error.value = resolveApiError(requestError, "读取资料任务历史失败");
+    historyError.value = resolveApiError(requestError, "读取资料任务历史失败");
   }
 }
 
@@ -162,9 +164,8 @@ onMounted(() => void loadRecentTasks());
   <main id="main-content" class="workspace" tabindex="-1">
     <header class="page-heading">
       <h1>资料库</h1>
+      <KnowledgeFeatureDock />
     </header>
-
-    <KnowledgeFeatureDock />
 
     <section class="workbench-grid" aria-label="资料准备工作区">
       <div id="import-workbench" class="workbench-pane" tabindex="-1">
@@ -178,10 +179,10 @@ onMounted(() => void loadRecentTasks());
       </div>
 
       <div id="import-result" class="workbench-pane" tabindex="-1">
+        <p v-if="historyError" class="history-error" role="alert">{{ historyError }}</p>
         <section v-if="recentTasks.length" class="task-history" aria-labelledby="task-history-title">
           <div class="task-history-heading">
             <h2 id="task-history-title">最近资料任务</h2>
-            <span>刷新页面后仍可恢复任务状态</span>
           </div>
           <button v-for="item in recentTasks" :key="item.taskId" type="button" class="task-history-item" :class="{ 'is-selected': task?.taskId === item.taskId }" @click="selectRecentTask(item)">
             <span>{{ item.operation === "IMPORT" ? "导入" : "重建" }} · {{ item.source }}</span>
@@ -200,17 +201,18 @@ onMounted(() => void loadRecentTasks());
 .workspace {
   width: auto;
   margin-left: var(--workspace-rail);
-  padding: var(--space-lg) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-2xl);
+  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
 }
 
 .page-heading {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-md);
-  margin-bottom: var(--space-lg);
-  padding-bottom: var(--space-md);
-  border-bottom: var(--rule-thin) solid var(--color-rule-2);
+  margin-bottom: var(--space-xl);
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .page-heading h1 {
@@ -218,32 +220,29 @@ onMounted(() => void loadRecentTasks());
   color: var(--color-ink);
   font-size: var(--text-xl);
   font-family: var(--font-display);
-  font-weight: 750;
+  font-weight: 650;
   letter-spacing: 0;
   line-height: 1.2;
 }
 
 .workbench-grid {
   display: grid;
-  grid-template-columns: minmax(18rem, 0.82fr) minmax(22rem, 1.18fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-2xl);
-  padding: var(--space-xl);
-  border-radius: var(--radius-surface);
-  background: var(--color-surface);
-  box-shadow: 0 1px 2px var(--color-shadow);
+  gap: var(--space-lg);
 }
 
 .workbench-pane {
   min-width: 0;
+  padding: var(--space-lg);
+  border: var(--rule-thin) solid var(--color-rule);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
   scroll-margin-top: calc(var(--space-3xl) + var(--space-md));
 }
 
-.workbench-pane + .workbench-pane {
-  padding-left: var(--space-2xl);
-  box-shadow: inset var(--rule-thin) 0 var(--color-rule);
-}
 
+.history-error { margin: 0 0 var(--space-md); padding: var(--space-sm); border-radius: var(--radius-control); color: var(--color-error); background: var(--color-error-soft); font-size: var(--text-sm); }
 .task-history { display: grid; gap: var(--space-xs); margin-bottom: var(--space-md); padding: var(--space-md); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); background: var(--color-paper-2); }
 .task-history-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 .task-history-heading h2 { margin: 0; font-size: var(--text-sm); }
@@ -257,13 +256,6 @@ onMounted(() => void loadRecentTasks());
   .workbench-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .workbench-pane + .workbench-pane {
-    padding-top: var(--space-2xl);
-    padding-left: 0;
-    box-shadow: inset 0 var(--rule-thin) var(--color-rule);
-  }
-
 }
 
 @media (max-width: 68rem) {
@@ -281,8 +273,7 @@ onMounted(() => void loadRecentTasks());
   }
 
   .workbench-grid {
-    padding: var(--space-lg);
-    padding-bottom: var(--space-2xl);
+    padding: 0;
   }
 
 }

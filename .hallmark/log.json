@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-10-23",
+    "scope": "app",
+    "macrostructure": "Workbench",
+    "genre": "modern-minimal",
+    "theme": "Neutral light with indigo actions",
+    "designSystem": "DESIGN.md",
+    "enrichment": "none",
+    "nav": "N3",
+    "footer": "none",
+    "brief": "统一现有学习工作区，精简辅助文案，保留表单与可访问名称"
+  },
+  {
     "date": "2026-08-12",
     "macrostructure": "Action Dock",
     "theme": "Mist & Graphite",

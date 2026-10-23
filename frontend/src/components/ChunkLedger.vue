@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Files } from "@lucide/vue";
+
 import type { MarkdownImportResponse } from "@/api/knowledge";
 
 type ImportState = "idle" | "loading" | "success" | "duplicate" | "error";
@@ -19,7 +21,7 @@ const blockTypeLabels: Record<MarkdownImportResponse["chunks"][number]["blockTyp
 <template>
   <section class="ledger" aria-labelledby="ledger-title" aria-live="polite">
     <header class="panel-heading">
-      <h3 id="ledger-title">导入结果</h3>
+      <h2 id="ledger-title">导入结果</h2>
       <span v-if="result" class="chunk-count">{{ result.chunkCount }} 个切片</span>
     </header>
 
@@ -35,21 +37,10 @@ const blockTypeLabels: Record<MarkdownImportResponse["chunks"][number]["blockTyp
       <p>根据左侧提示修正文件或来源，然后重新导入。</p>
     </div>
 
-    <div v-else-if="!result" class="empty-ledger">
-      <dl aria-label="本次导入结果">
-        <div>
-          <dt>来源</dt>
-          <dd>—</dd>
-        </div>
-        <div>
-          <dt>版本</dt>
-          <dd>—</dd>
-        </div>
-        <div>
-          <dt>切片</dt>
-          <dd>—</dd>
-        </div>
-      </dl>
+    <div v-else-if="!result" class="empty-ledger is-idle">
+      <Files :size="32" aria-hidden="true" />
+      <strong>等待导入资料</strong>
+      <p>导入后，在这里查看资料版本与解析结果。</p>
     </div>
 
     <template v-else>
@@ -122,7 +113,7 @@ const blockTypeLabels: Record<MarkdownImportResponse["chunks"][number]["blockTyp
   margin-bottom: var(--space-lg);
 }
 
-.panel-heading h3 {
+.panel-heading h2 {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
@@ -144,11 +135,13 @@ const blockTypeLabels: Record<MarkdownImportResponse["chunks"][number]["blockTyp
 .empty-ledger {
   display: grid;
   min-height: 22rem;
-  align-content: start;
+  align-content: center;
   padding: var(--space-md) var(--space-lg);
   border-radius: var(--radius-control);
-  background: var(--color-paper-2);
+  background: var(--color-paper);
 }
+
+.empty-ledger.is-idle svg { color: var(--color-faint); }
 
 .empty-ledger dl {
   display: grid;
@@ -180,6 +173,7 @@ const blockTypeLabels: Record<MarkdownImportResponse["chunks"][number]["blockTyp
   font-family: var(--font-mono);
 }
 
+.empty-ledger.is-idle,
 .empty-ledger.is-loading,
 .empty-ledger.is-error {
   place-items: center;

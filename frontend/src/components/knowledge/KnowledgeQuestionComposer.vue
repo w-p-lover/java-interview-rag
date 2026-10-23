@@ -64,7 +64,7 @@ function handleKeydown(event: KeyboardEvent): void {
       </button>
     </header>
 
-    <label for="knowledge-question-input">{{ copy.label }}</label>
+    <label class="sr-only" for="knowledge-question-input">{{ copy.label }}</label>
     <textarea
       id="knowledge-question-input"
       v-model="question"
@@ -99,7 +99,8 @@ function handleKeydown(event: KeyboardEvent): void {
   gap: var(--space-md);
   padding: var(--space-lg);
   border-radius: var(--radius-surface);
-  background: var(--color-paper-2);
+  border: var(--rule-thin) solid var(--color-rule);
+  background: var(--color-surface);
 }
 
 header,
@@ -232,4 +233,5 @@ textarea:disabled {
     animation: none;
   }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

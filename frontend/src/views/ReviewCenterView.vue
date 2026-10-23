@@ -147,9 +147,7 @@ onMounted(load);
   <main id="main-content" class="review-center" tabindex="-1">
     <header class="review-heading">
       <div>
-        <span class="review-kicker">Review center</span>
-        <h1>统一复习中心</h1>
-        <p>合并最近面试和知识问答中的待复习内容，按日期直接进入下一次训练。</p>
+        <h1>复习中心</h1>
       </div>
       <button type="button" class="refresh-action" :disabled="loading" @click="refresh">
         <RefreshCw :size="17" aria-hidden="true" />
@@ -278,7 +276,7 @@ onMounted(load);
   display: grid;
   gap: var(--space-xl);
   margin-left: var(--workspace-rail);
-  padding: var(--space-xl) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-2xl);
+  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
 }
 
 .review-heading,
@@ -297,7 +295,7 @@ onMounted(load);
   justify-content: space-between;
   gap: var(--space-xl);
   padding-bottom: var(--space-lg);
-  border-bottom: var(--rule-thin) solid var(--color-rule-2);
+  border-bottom: 0;
 }
 
 .review-heading > div,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpenCheck } from "@lucide/vue";
+import { BookOpenCheck, Upload } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 
 import {
@@ -153,7 +153,7 @@ function formatFileSize(size: number): string {
 <template>
   <section class="import-panel" aria-labelledby="import-title">
     <header class="panel-heading">
-      <h3 id="import-title">导入知识资料</h3>
+      <h2 id="import-title">导入知识资料</h2>
       <button
         type="button"
         class="demo-button"
@@ -188,8 +188,8 @@ function formatFileSize(size: number): string {
           :disabled="busy"
           @change="handleFileInput"
         />
-        <span class="file-mark" aria-hidden="true">{{ selectedFileFormat }}</span>
-        <strong>{{ selectedFile ? selectedFile.name : "选择知识资料" }}</strong>
+        <span class="file-mark" aria-hidden="true"><span v-if="selectedFile">{{ selectedFileFormat }}</span><Upload v-else :size="24" /></span>
+        <strong>{{ selectedFile ? selectedFile.name : "点击选择，或将文件拖到这里" }}</strong>
         <span>{{ selectedFile ? formatFileSize(selectedFile.size) : "支持 Markdown、TXT 与文本型 PDF" }}</span>
       </label>
 
@@ -216,7 +216,7 @@ function formatFileSize(size: number): string {
           name="source"
           type="text"
           autocomplete="off"
-          placeholder="例如 java/concurrency/thread-pool.md 或 java/concurrency.pdf"
+          placeholder="例如 java/concurrency/thread-pool.md"
           :disabled="busy"
           :aria-invalid="Boolean(visibleError)"
           aria-describedby="source-helper"
@@ -283,7 +283,7 @@ function formatFileSize(size: number): string {
   cursor: not-allowed;
 }
 
-h3 {
+h2 {
   margin: 0;
   color: var(--color-ink);
   font-family: var(--font-display);
@@ -344,15 +344,16 @@ h3 {
 
 .drop-zone {
   display: grid;
-  min-height: 11rem;
+  min-height: 12rem;
   padding: var(--space-lg);
   place-items: center;
   align-content: center;
+  border: var(--rule-thin) dashed var(--color-rule-2);
   border-radius: var(--radius-control);
   outline: var(--rule-focus) solid transparent;
   outline-offset: var(--space-3xs);
   color: var(--color-ink);
-  background: var(--color-paper-2);
+  background: var(--color-paper);
   text-align: center;
   transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
 }

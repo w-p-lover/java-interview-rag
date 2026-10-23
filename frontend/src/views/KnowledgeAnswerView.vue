@@ -309,7 +309,7 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
 .answer-workspace {
   display: grid;
   margin-left: var(--workspace-rail);
-  padding: var(--space-xl) clamp(var(--space-lg), 4vw, var(--space-3xl)) var(--space-2xl);
+  padding: var(--workspace-top) var(--workspace-gutter) var(--space-2xl);
 }
 
 .answer-heading {
@@ -318,8 +318,8 @@ const reviewTaskIds = computed(() => Object.fromEntries(reviewTasks.value.map((t
   justify-content: space-between;
   gap: var(--space-xl);
   margin-bottom: var(--space-lg);
-  padding-bottom: var(--space-lg);
-  border-bottom: var(--rule-thin) solid var(--color-rule-2);
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 h1,
@@ -339,11 +339,11 @@ h1 {
 .mode-switch {
   display: inline-flex;
   width: fit-content;
-  margin-bottom: var(--space-md);
-  padding: var(--space-2xs);
-  border: var(--rule-thin) solid var(--color-rule-2);
-  border-radius: var(--radius-surface);
-  background: var(--color-paper-2);
+  margin-bottom: var(--space-lg);
+  padding: 0;
+  gap: var(--space-xs);
+  border-bottom: var(--rule-thin) solid var(--color-rule);
+  background: transparent;
 }
 
 .mode-switch button {
@@ -354,7 +354,7 @@ h1 {
   min-height: 2.75rem;
   padding-inline: var(--space-md);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
   color: var(--color-muted);
   background: transparent;
   font: inherit;
@@ -363,9 +363,9 @@ h1 {
 }
 
 .mode-switch button.is-active {
-  color: var(--color-ink);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-whisper);
+  color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 -2px var(--color-accent);
 }
 
 .mode-switch button:focus-visible {
@@ -385,15 +385,15 @@ h1 {
 
 .answer-grid {
   display: grid;
-  grid-template-columns: minmax(18rem, 0.62fr) minmax(0, 1.38fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: start;
-  gap: var(--space-2xl);
+  gap: var(--space-lg);
 }
 
 
 .catalog-workspace {
   display: grid;
-  grid-template-columns: 18.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: start;
   gap: var(--space-lg);
   min-width: 0;
@@ -406,7 +406,10 @@ h1 {
   justify-content: center;
   gap: var(--space-md);
   padding: var(--space-xl);
-  border-block: var(--rule-thin) solid var(--color-rule-2);
+  flex-direction: column;
+  border: var(--rule-thin) dashed var(--color-rule-2);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
   color: var(--color-muted);
 }
 
@@ -422,7 +425,7 @@ h1 {
 
 .detail-placeholder h2 {
   color: var(--color-ink);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
 }
 
 .detail-placeholder p {

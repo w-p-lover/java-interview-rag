@@ -113,10 +113,6 @@ const difficultyOptions: Array<{ value: InterviewDifficulty; label: string }> = 
 ];
 const canStart = computed(() => Boolean(form.targetRole.trim() && form.resumeText.trim()));
 const interactionBusy = computed(() => props.busy || auditLoading.value || draftBusy.value);
-const readyRequirementCount = computed(() => [form.targetRole, form.resumeText]
-  .filter((value) => value.trim()).length);
-const readinessPercent = computed(() => readyRequirementCount.value * 50);
-const readinessLabel = computed(() => canStart.value ? "可以开始" : "还差简历");
 const maxQuestionOptions = computed(() =>
   Array.from({ length: 13 - form.initialQuestionCount }, (_, index) => form.initialQuestionCount + index),
 );
@@ -222,9 +218,7 @@ onMounted(async () => {
     <template v-if="!questionGeneration || !interviewPreparation">
       <header class="setup-heading">
       <div class="heading-copy">
-        <span class="setup-kicker">Interview room / 02</span>
-        <h1>开始一场模拟面试</h1>
-        <p>上传简历，选择目标岗位。题目会根据你的经历和岗位要求生成。</p>
+        <h1>面试训练</h1>
       </div>
 
       <label class="role-field">
@@ -273,21 +267,6 @@ onMounted(async () => {
           :busy="interactionBusy"
         />
 
-        <ResumeEvidenceAuditPanel
-          :result="auditResult"
-          :loading="auditLoading"
-          :error="auditError"
-          :can-audit="canAudit"
-          :stale="auditStale"
-          @audit="runResumeAudit"
-        />
-
-        <ResumeExpressionCoachPanel
-          :target-role="form.targetRole"
-          :audit-result="auditStale ? null : auditResult"
-          :resume-version-id="form.resumeVersionId"
-        />
-
         <InterviewTextFileField
           v-model="form.jobDescription"
           input-id="job-description"
@@ -299,20 +278,40 @@ onMounted(async () => {
           :busy="interactionBusy"
         />
 
-        <ResumeJobMatchPanel
-          :target-role="form.targetRole"
-          :job-description="form.jobDescription"
-          :audit-result="auditStale ? null : auditResult"
-          :resume-version-id="form.resumeVersionId"
-        />
+        <details class="preparation-tools">
+          <summary>简历分析与项目深挖</summary>
+          <div class="preparation-tools-content">
+            <ResumeEvidenceAuditPanel
+              :result="auditResult"
+              :loading="auditLoading"
+              :error="auditError"
+              :can-audit="canAudit"
+              :stale="auditStale"
+              @audit="runResumeAudit"
+            />
 
-        <ProjectDeepDivePanel
-          :audit-result="auditStale ? null : auditResult"
-          :target-role="form.targetRole"
-          :resume-version-id="form.resumeVersionId"
-          :busy="interactionBusy"
-          @start="handleProjectDeepDiveStart"
-        />
+            <ResumeExpressionCoachPanel
+              :target-role="form.targetRole"
+              :audit-result="auditStale ? null : auditResult"
+              :resume-version-id="form.resumeVersionId"
+            />
+
+            <ResumeJobMatchPanel
+              :target-role="form.targetRole"
+              :job-description="form.jobDescription"
+              :audit-result="auditStale ? null : auditResult"
+              :resume-version-id="form.resumeVersionId"
+            />
+
+            <ProjectDeepDivePanel
+              :audit-result="auditStale ? null : auditResult"
+              :target-role="form.targetRole"
+              :resume-version-id="form.resumeVersionId"
+              :busy="interactionBusy"
+              @start="handleProjectDeepDiveStart"
+            />
+          </div>
+        </details>
       </section>
 
       <aside class="settings" aria-labelledby="settings-title">
@@ -321,26 +320,9 @@ onMounted(async () => {
           <h2 id="settings-title">本场设置</h2>
         </div>
 
-        <div class="readiness" aria-live="polite">
-          <div class="readiness-copy">
-            <span>准备状态</span>
-            <strong>{{ readinessLabel }}</strong>
-          </div>
-          <div
-            class="readiness-track"
-            role="progressbar"
-            aria-label="必要信息准备进度"
-            aria-valuemin="0"
-            aria-valuemax="2"
-            :aria-valuenow="readyRequirementCount"
-          >
-            <span :style="{ width: `${readinessPercent}%` }"></span>
-          </div>
-        </div>
-
         <div class="count-grid">
           <label>
-            <span>专项 Skill</span>
+            <span>技术方向</span>
             <select v-model="form.skill" :disabled="interactionBusy">
               <option v-for="option in skillOptions" :key="option.value" :value="option.value">
                 {{ option.label }}
@@ -486,26 +468,12 @@ onMounted(async () => {
 
 .setup-heading {
   position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(21rem, 0.72fr);
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.55fr);
   align-items: end;
-  gap: var(--space-2xl);
-  padding: var(--space-md) 0 var(--space-xl);
+  gap: var(--space-lg);
+  padding: 0 0 var(--space-sm);
   background: transparent;
-}
-
-.setup-heading::before {
-  position: absolute;
-  top: calc(var(--space-lg) * -1);
-  left: 50%;
-  z-index: 0;
-  color: var(--color-paper-3);
-  content: "02";
-  font-family: var(--font-display);
-  font-size: 8rem;
-  font-weight: 800;
-  line-height: 1;
 }
 
 .heading-copy {
@@ -513,14 +481,6 @@ onMounted(async () => {
   z-index: var(--z-base);
   display: grid;
   gap: var(--space-sm);
-}
-
-.setup-kicker {
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
 }
 
 h1,
@@ -532,7 +492,7 @@ p {
 h1 {
   min-width: 0;
   color: var(--color-ink);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   letter-spacing: 0;
   line-height: 1.08;
   overflow-wrap: anywhere;
@@ -547,9 +507,9 @@ h1 {
 
 .setup-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 0.58fr);
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.48fr);
   align-items: start;
-  gap: var(--space-2xl);
+  gap: var(--space-lg);
 }
 
 .materials,
@@ -561,21 +521,10 @@ h1 {
 
 .materials {
   position: relative;
-  padding: var(--space-xl);
+  padding: var(--space-lg);
   border-radius: var(--radius-surface);
   background: var(--color-surface);
-  box-shadow: var(--shadow-whisper);
-}
-
-.materials::before {
-  position: absolute;
-  top: calc(var(--space-xs) * -1);
-  left: var(--space-xl);
-  width: 5.5rem;
-  height: var(--space-xs);
-  border-radius: var(--radius-control) var(--radius-control) 0 0;
-  background: var(--color-signal-rule);
-  content: "";
+  border: var(--rule-thin) solid var(--color-rule);
 }
 
 .section-heading,
@@ -619,7 +568,7 @@ h1 {
 
 .demo-note {
   padding: var(--space-sm) var(--space-md);
-  border-left: var(--space-2xs) solid var(--color-success-rule);
+  border-radius: var(--radius-control);
   color: var(--color-muted);
   background: var(--color-success-soft);
   font-size: var(--text-sm);
@@ -637,20 +586,17 @@ h1 {
 .role-field {
   position: relative;
   z-index: var(--z-base);
-  padding: var(--space-md) var(--space-lg);
-  border-radius: var(--radius-control);
-  background: var(--color-accent-soft);
-  box-shadow: var(--space-xs) var(--space-xs) 0 var(--color-signal-soft);
+  padding: 0;
 }
 
 .role-field input {
   min-height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: var(--text-md);
-  font-weight: 700;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-thin) solid var(--color-rule-2);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 input,
@@ -664,30 +610,18 @@ select {
 
 input,
 select {
-  min-height: 3rem;
+  min-height: 2.75rem;
   padding-inline: var(--space-md);
 }
 
 .settings {
   position: sticky;
-  top: calc(var(--space-lg) + 4rem);
-  padding: var(--space-xl);
+  top: var(--space-lg);
+  padding: var(--space-lg);
   border-radius: var(--radius-surface);
   color: var(--color-ink);
-  background: var(--color-accent-soft);
-  box-shadow: var(--shadow-whisper);
-}
-
-.settings::before {
-  position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
-  width: var(--space-sm);
-  height: var(--space-sm);
-  border-radius: var(--radius-round);
-  background: var(--color-signal-rule);
-  content: "";
-  transform: rotate(8deg);
+  background: var(--color-surface);
+  border: var(--rule-thin) solid var(--color-rule);
 }
 
 .settings-heading h2,
@@ -697,7 +631,7 @@ select {
 }
 
 .settings select {
-  border-color: transparent;
+  border-color: var(--color-rule-2);
   color: var(--color-ink);
   background: var(--color-surface);
 }
@@ -706,44 +640,6 @@ select {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
-}
-
-.readiness {
-  display: grid;
-  gap: var(--space-sm);
-  padding-block: var(--space-sm) var(--space-md);
-}
-
-.readiness-copy {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
-.readiness-copy span {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-}
-
-.readiness-copy strong {
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-}
-
-.readiness-track {
-  height: var(--space-xs);
-  overflow: hidden;
-  border-radius: var(--radius-round);
-  background: var(--color-paper-3);
-}
-
-.readiness-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-accent);
-  transition: width var(--dur-long) var(--ease-out);
 }
 
 .material-state {
@@ -780,7 +676,7 @@ select {
   align-items: center;
   gap: var(--space-xs);
   color: var(--color-muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .material-state dd.ready {
@@ -788,7 +684,7 @@ select {
 }
 
 .material-state dd.ready svg {
-  color: var(--color-success-rule);
+  color: var(--color-success);
 }
 
 button {
@@ -796,23 +692,23 @@ button {
   align-items: center;
   justify-content: center;
   gap: var(--space-xs);
-  min-height: 3rem;
+  min-height: 2.75rem;
   padding-inline: var(--space-lg);
   border: 0;
   border-radius: var(--radius-control);
   color: var(--color-accent-ink);
   background: var(--color-accent);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 
 button.ready {
-  box-shadow: 0 2px 6px oklch(16% 0.012 255 / 0.24);
+  background: var(--color-accent);
 }
 
 .settings-note {
-  text-align: center;
+  text-align: left;
   font-size: var(--text-xs);
 }
 
@@ -824,11 +720,6 @@ button.ready {
 
   .setup-heading {
     gap: var(--space-xl);
-  }
-
-  .setup-heading::before {
-    right: 0;
-    left: auto;
   }
 
   .settings {
@@ -843,10 +734,6 @@ button.ready {
 
   h1 {
     font-size: var(--text-2xl);
-  }
-
-  .setup-heading::before {
-    display: none;
   }
 
   .settings {
@@ -880,4 +767,7 @@ button.ready {
     transform: none;
   }
 }
+.preparation-tools { border-top: var(--rule-thin) solid var(--color-rule); padding-top: var(--space-md); }
+.preparation-tools summary { min-height: 2.75rem; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.preparation-tools-content { display: grid; gap: var(--space-lg); padding-top: var(--space-sm); }
 </style>

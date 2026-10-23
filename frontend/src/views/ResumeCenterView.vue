@@ -32,7 +32,7 @@ function select(id: string): void {
   <WorkspaceHeader mode="resumes" />
   <main id="main-content" class="resume-center" tabindex="-1">
     <header class="page-heading">
-      <div><h1>简历中心</h1><p>版本、岗位与正文保存边界</p></div>
+      <h1>简历中心</h1>
       <button type="button" class="icon-action" :disabled="center.loading.value || center.busy.value" aria-label="刷新简历中心" title="刷新" @click="center.loadRecords()"><RefreshCw :size="19" aria-hidden="true" /></button>
     </header>
 
@@ -49,8 +49,8 @@ function select(id: string): void {
 </template>
 
 <style scoped lang="scss">
-.resume-center { box-sizing: border-box; width: min(calc(100% - var(--workspace-rail)), 82rem); margin-left: calc(var(--workspace-rail) + max(0rem, (100vw - var(--workspace-rail) - 82rem) / 2)); padding: var(--space-xl) var(--space-xl) var(--space-3xl); }
-.page-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-lg); border-bottom: var(--rule-thin) solid var(--color-rule-2); }
+.resume-center { box-sizing: border-box; width: auto; margin-left: var(--workspace-rail); padding: var(--workspace-top) var(--workspace-gutter) var(--space-3xl); }
+.page-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-bottom: var(--space-lg); border-bottom: 0; }
 .page-heading h1, .page-heading p { margin: 0; }
 .page-heading h1 { font-size: var(--text-2xl); letter-spacing: 0; }
 .page-heading p { margin-top: var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); }
@@ -60,5 +60,5 @@ function select(id: string): void {
 .error-message { border-color: var(--color-error-rule); color: var(--color-error); background: var(--color-error-soft); }
 .success-message { border-color: var(--color-success-rule); color: var(--color-success); background: var(--color-success-soft); }
 @media (max-width: 68rem) { .resume-center { width: 100%; margin-left: 0; } .resume-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); } }
-@media (max-width: 48rem) { .resume-center { width: calc(100% - (var(--space-md) * 2)); padding-top: var(--space-lg); } }
+@media (max-width: 48rem) { .resume-center { width: 100%; padding: var(--space-lg) var(--space-md); } }
 </style>
