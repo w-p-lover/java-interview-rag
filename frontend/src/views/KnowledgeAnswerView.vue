@@ -397,6 +397,6 @@ h1 {
 .answer-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .mode-switch { width: fit-content; grid-template-columns: repeat(3, minmax(100px, 1fr)); border: 0; padding: 4px; border-radius: 8px; background: var(--color-paper-2); margin-bottom: 28px; }
 .mode-switch button { min-height: 34px; padding-inline: 16px; border-radius: 6px; font-size: 13px; font-weight: 500; }
-.mode-switch::before { border-radius: 6px; border-color: #e1e3e7; box-shadow: 0 1px 3px #20212408; }
+.mode-switch::before { border-radius: 6px; border-color: var(--color-rule); box-shadow: 0 1px 3px #20212408; }
 @media (max-width: 40rem) { .mode-switch { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); } .mode-switch button { padding-inline: 8px; gap: 6px; } }
 </style>

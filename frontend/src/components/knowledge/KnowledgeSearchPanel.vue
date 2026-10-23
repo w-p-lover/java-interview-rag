@@ -236,7 +236,7 @@ header strong {
 .search-panel { min-height: 180px; border: 1px solid var(--color-rule); border-radius: 10px; padding: 24px; }
 h2 { font-size: 16px; }
 .search-empty { align-items: center; margin: 0; padding: 12px; min-height: 130px; justify-content: center; }
-.search-empty svg { color: #3779c3; }
+.search-empty svg { color: var(--color-blue); }
 .search-empty h2 { font-size: 15px; }
 .search-empty p { font-size: 13px; }
 </style>

@@ -441,26 +441,26 @@ onMounted(async () => {
 .setup { display: grid; gap: 28px; width: 100%; scroll-margin-top: 24px; }
 h1, h2, p { margin: 0; }
 h1 { font-size: var(--text-2xl); }
-.setup-wizard { display: grid; grid-template-columns: 164px minmax(0, 1fr); border: 1px solid var(--color-rule); border-radius: 10px; overflow: clip; }
+.setup-wizard { background: var(--color-surface); display: grid; grid-template-columns: 164px minmax(0, 1fr); border: 1px solid var(--color-rule); border-radius: 10px; overflow: clip; }
 .setup-steps { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 28px 20px; background: var(--color-paper); border-right: 1px solid var(--color-rule); }
 .setup-steps button, .pending-step { display: flex; justify-content: start; align-items: center; gap: 10px; padding: 0; min-height: 38px; border: 0; background: transparent; color: var(--color-muted); font-size: 13px; white-space: nowrap; }
-.setup-steps button > span, .pending-step > span { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border: 1px solid var(--color-rule-2); border-radius: 7px; background: white; color: var(--color-muted); font-size: 12px; }
+.setup-steps button > span, .pending-step > span { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border: 1px solid var(--color-rule-2); border-radius: 7px; background: var(--color-surface); color: var(--color-muted); font-size: 12px; }
 .setup-steps button[aria-current="step"] { color: var(--color-ink); font-weight: 600; }
-.setup-steps button[aria-current="step"] > span { color: white; background: var(--color-ink); border-color: var(--color-ink); }
+.setup-steps button[aria-current="step"] > span { color: var(--color-accent-ink); background: var(--color-ink); border-color: var(--color-ink); }
 .setup-steps > i { height: 18px; width: 1px; margin: -12px 0 -12px 12px; background: var(--color-rule-2); }
 .pending-step { opacity: .6; }
 .setup-layout { min-width: 0; container-type: inline-size; }
 .materials, .settings { display: grid; gap: 22px; padding: 28px; min-width: 0; animation: setup-reveal 200ms var(--ease-out); }
 .section-heading-row, .section-heading, .settings-heading { display: flex; align-items: center; gap: 8px; }
 .section-heading-row { justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.section-heading > svg { color: #3779c3; }
-.settings-heading > svg { color: #7953bf; }
+.section-heading > svg { color: var(--color-blue); }
+.settings-heading > svg { color: var(--color-purple); }
 h2 { font-size: 16px; font-weight: 600; }
-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 38px; padding: 8px 16px; border: 1px solid var(--color-accent); border-radius: 7px; background: var(--color-accent); color: white; font-weight: 500; font-size: 13px; }
-.demo-action { padding: 6px 10px; min-height: 32px; border-color: var(--color-rule); color: var(--color-muted); background: white; font-size: 12px; }
-.demo-action svg { color: #7953bf; }
+button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 38px; padding: 8px 16px; border: 1px solid var(--color-accent); border-radius: 7px; background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; font-size: 13px; }
+.demo-action { padding: 6px 10px; min-height: 32px; border-color: var(--color-rule); color: var(--color-muted); background: var(--color-surface); font-size: 12px; }
+.demo-action svg { color: var(--color-purple); }
 .role-field, .count-grid label, .resume-binding { display: grid; gap: 8px; font-size: 13px; font-weight: 500; }
-input, select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--color-rule-2); border-radius: 7px; background: white; color: var(--color-ink); font-size: 14px; font-weight: 400; }
+input, select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--color-rule-2); border-radius: 7px; background: var(--color-surface); color: var(--color-ink); font-size: 14px; font-weight: 400; }
 .material-files { display: grid; gap: 22px; min-width: 0; align-items: start; }
 .count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .demo-note, .draft-error { padding: 12px; border-radius: 7px; background: var(--color-paper); color: var(--color-muted); font-size: 13px; }

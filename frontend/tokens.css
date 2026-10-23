@@ -1,4 +1,4 @@
-/* 界面规范见 DESIGN.md；浅色内容区、克制的强调色与统一的控件层级。 */
+/* 界面规范见 DESIGN.md；主题通过语义色与场景变量统一切换。 */
 :root {
   color-scheme: light;
 
@@ -40,6 +40,27 @@
   --color-overlay: oklch(22% 0.01 250 / 0.4);
   --color-shadow: oklch(26% 0.012 250 / 0.055);
   --color-shadow-soft: oklch(38% 0.014 250 / 0.04);
+
+  --color-purple: #7953bf;
+  --color-purple-soft: #eee7fa;
+  --color-purple-rule: #c0a8e0;
+  --color-purple-glow: #dcd0f1;
+  --color-teal: #16899a;
+  --color-blue: #3779c3;
+  --color-blue-soft: #e6effb;
+  --color-amber: #94631e;
+  --color-amber-soft: #faf0dc;
+  --color-green: #28876a;
+  --color-green-soft: #edf5f0;
+  --color-rose: #a65c7e;
+  --color-coral: #b35d4e;
+  --color-coral-soft: #f8e6df;
+  --scene-image: url('/backgrounds/astral-snow.webp');
+  --scene-veil: rgb(239 244 249 / .38);
+  --scene-heading-opacity: .68;
+  --rail-surface: rgb(248 250 253 / .93);
+  --shimmer-color: rgb(255 255 255 / .36);
+  --gloss-color: #ffffff21;
 
   --font-display: var(--font-body);
   --font-body: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -91,4 +112,67 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
+}
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #171c26;
+  --color-paper-2: #202735;
+  --color-paper-3: #2b3444;
+  --color-surface: #1c222d;
+  --color-ink: #edf1f8;
+  --color-ink-2: #cbd3e1;
+  --color-muted: #aab5c7;
+  --color-faint: #9ba8bd;
+  --color-rule: #354054;
+  --color-rule-2: #48566d;
+  --color-accent: #e5ecf8;
+  --color-accent-strong: #ffffff;
+  --color-accent-soft: #2b3547;
+  --color-accent-ink: #172033;
+  --color-focus: #a9baff;
+  --color-info: #a6baff;
+  --color-info-soft: #242d47;
+  --color-info-rule: #4b5b8b;
+  --color-signal-soft: #252c3b;
+  --color-signal-rule: #4b5471;
+  --color-graphite: #111722;
+  --color-graphite-2: #2e384b;
+  --color-workbench: #253044;
+  --color-workbench-raised: #35425a;
+  --color-graphite-text: #edf1f8;
+  --color-graphite-muted: #bcc7d9;
+  --color-success: #83d8b1;
+  --color-success-soft: #1b352f;
+  --color-success-rule: #3a6f5a;
+  --color-warning: #efc17c;
+  --color-warning-soft: #392f22;
+  --color-warning-rule: #806441;
+  --color-error: #ffa59d;
+  --color-error-soft: #3d292d;
+  --color-error-rule: #855052;
+  --color-overlay: rgb(5 9 17 / .72);
+  --color-shadow: rgb(0 0 0 / .2);
+  --color-shadow-soft: rgb(0 0 0 / .12);
+  --color-purple: #c5a9ff;
+  --color-purple-soft: #352d4b;
+  --color-purple-rule: #705a99;
+  --color-purple-glow: #51416f;
+  --color-teal: #77cdd7;
+  --color-blue: #91bbf2;
+  --color-blue-soft: #263852;
+  --color-amber: #efc17c;
+  --color-amber-soft: #3c3325;
+  --color-green: #83d8b1;
+  --color-green-soft: #223c33;
+  --color-rose: #e9a6c9;
+  --color-coral: #f1aa96;
+  --color-coral-soft: #442f2e;
+  --scene-image: url('/backgrounds/astral-depths.webp');
+  --scene-veil: rgb(9 16 31 / .5);
+  --scene-heading-opacity: .55;
+  --rail-surface: rgb(23 29 41 / .94);
+  --shimmer-color: rgb(81 105 151 / .28);
+  --gloss-color: #22345516;
 }

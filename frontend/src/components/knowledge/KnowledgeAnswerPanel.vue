@@ -299,7 +299,7 @@ header > strong {
 .answer-panel { min-height: 180px; border: 1px solid var(--color-rule); border-radius: 10px; padding: 24px; }
 h2 { font-size: 16px; }
 .answer-empty { align-items: center; margin: 0; padding: 12px; min-height: 130px; justify-content: center; }
-.answer-empty svg { color: #28876a; }
+.answer-empty svg { color: var(--color-green); }
 .answer-empty h2 { font-size: 15px; }
 .answer-empty p { font-size: 13px; }
 .answer-content { font-size: 15px; }

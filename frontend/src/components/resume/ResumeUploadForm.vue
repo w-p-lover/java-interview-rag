@@ -124,7 +124,7 @@ defineExpose({ clearFile });
 .mode-switch button { flex: 1; }
 .upload-form { align-items: stretch; flex-direction: column; gap: 18px; margin-top: 24px; }
 .field, .file-picker, .privacy-toggle, .primary-action { flex: none; width: 100%; }
-.file-picker { min-height: 96px; flex-direction: column; gap: 10px; background: white; font-size: 12px; }
+.file-picker { min-height: 96px; flex-direction: column; gap: 10px; background: var(--color-surface); font-size: 12px; }
 .privacy-toggle { align-items: start; }
 .privacy-toggle small { white-space: normal; font-size: 11px; line-height: 1.7; }
 </style>

@@ -222,17 +222,17 @@ onMounted(() => void loadRecentTasks());
 
 @media (max-width: 42rem) { .page-title > span { display: none; } .import-action { min-height: 2.75rem; } }
 .library-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 28px; }
-.library-toolbar > * { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: start; gap: 12px; min-width: 0; min-height: 82px; margin: 0; padding: 18px 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; color: var(--color-ink-2); font-size: 13px; font-weight: 500; text-align: left; text-decoration: none; isolation: isolate; transition: border-color 180ms, background 180ms, transform 220ms var(--ease-out); }
+.library-toolbar > * { position: relative; display: flex; flex-direction: row; align-items: center; justify-content: start; gap: 12px; min-width: 0; min-height: 82px; margin: 0; padding: 18px 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); color: var(--color-ink-2); font-size: 13px; font-weight: 500; text-align: left; text-decoration: none; isolation: isolate; transition: border-color 180ms, background 180ms, transform 220ms var(--ease-out); }
 .library-toolbar > *:hover { background: var(--color-paper); border-color: var(--color-rule-2); }
-.library-toolbar > * > svg:first-child { box-sizing: content-box; padding: 9px; border-radius: 9px; color: #7953bf; background: #eee7fa; flex-shrink: 0; }
-.library-toolbar > a > svg:first-child { color: #3779c3; background: #e6effb; }
-.library-toolbar > button > svg:first-child { color: #ad7526; background: #faf0dc; }
+.library-toolbar > * > svg:first-child { box-sizing: content-box; padding: 9px; border-radius: 9px; color: var(--color-purple); background: var(--color-purple-soft); flex-shrink: 0; }
+.library-toolbar > a > svg:first-child { color: var(--color-blue); background: var(--color-blue-soft); }
+.library-toolbar > button > svg:first-child { color: var(--color-amber); background: var(--color-amber-soft); }
 .library-toolbar > a > svg:last-child { margin-left: auto; color: var(--color-faint); }
 .library-toolbar > button > span:last-child:not(:first-of-type) { margin-left: auto; color: var(--color-muted); font-size: 12px; }
 .current-view > span { width: auto; height: auto; border-radius: 0; background: transparent; }
 @media (max-width: 48rem) { .library-toolbar { gap: 10px; } .library-toolbar > * { flex-direction: column; justify-content: center; gap: 10px; padding: 16px 8px; font-size: 12px; } .library-toolbar > a > svg:last-child { display: none; } .library-toolbar > button > span:last-child:not(:first-of-type) { position: absolute; top: 6px; right: 10px; } }
 /* RewampUI spotlight: confined to actionable entries, never over text. */
-.library-toolbar > :is(a, button)::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; background: radial-gradient(180px circle at var(--spot-x, 50%) var(--spot-y, 50%), #dcd0f1, transparent 80%); transition: opacity 220ms var(--ease-out); }
+.library-toolbar > :is(a, button)::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; background: radial-gradient(180px circle at var(--spot-x, 50%) var(--spot-y, 50%), var(--color-purple-glow), transparent 80%); transition: opacity 220ms var(--ease-out); }
 .library-toolbar > :is(a, button):is(:hover, :focus-visible)::before { opacity: .65; }
 .library-toolbar > :is(a, button) > svg { transition: transform 240ms var(--ease-out); }
 .library-toolbar > a:is(:hover, :focus-visible) > svg:last-child { transform: translate(2px, -2px); }

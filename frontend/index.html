@@ -2,6 +2,16 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (() => {
+        let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        try {
+          const saved = localStorage.getItem('java-interview-theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch { /* 存储不可用时仍允许本次切换。 */ }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Java 面试知识库文档导入与切片检查工作台" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -15,7 +15,7 @@
 .app-content #main-content :is(.icon-action, .icon-button) { width: 38px; height: 38px; padding: 0; }
 .app-content #main-content :is(.field input, .field select, .defaults select) { height: 40px; min-height: 40px; border-color: var(--color-rule-2); font-size: 13px; }
 .app-content #main-content :is(.error-banner, .error-message, .success-message) { padding: 10px 14px; border-radius: 7px; font-size: 13px; overflow-wrap: anywhere; }
-.app-content #main-content :is(.operations-section, .candidate-workspace, .defaults, .provider-list, .run-list, .comparison) { min-width: 0; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; }
+.app-content #main-content :is(.operations-section, .candidate-workspace, .defaults, .provider-list, .run-list, .comparison) { min-width: 0; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); }
 .app-content #main-content :is(.operations-section, .candidate-workspace) > header { padding-bottom: 16px; border-bottom: 1px solid var(--color-rule); }
 .app-content #main-content :is(.operations-section, .candidate-workspace) h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .app-content #main-content :is(.operations-section, .candidate-workspace) > header span { font-size: 12px; font-weight: 400; }
@@ -24,9 +24,9 @@
 .app-content #main-content :is(th, td) { padding: 12px 14px; border-color: var(--color-rule); }
 .app-content #main-content thead { background: var(--color-paper); }
 .app-content #main-content thead th { color: var(--color-muted); font-weight: 500; }
-.app-content #main-content tbody tr:hover { background: #fafbfc; }
+.app-content #main-content tbody tr:hover { background: var(--color-paper); }
 .app-content #main-content :is(.metric-cards, .task-metrics, .feedback-summary) { gap: 12px; }
-.app-content #main-content .metric-card { min-height: 112px; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; box-shadow: none; }
+.app-content #main-content .metric-card { min-height: 112px; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); box-shadow: none; }
 .app-content #main-content :is(.task-metrics, .feedback-summary) article { padding: 14px; border-color: var(--color-rule); background: var(--color-paper); }
 .app-content #main-content :is(.task-metrics, .feedback-summary) strong { font-family: var(--font-body); font-size: 24px; font-weight: 500; }
 .app-content #main-content > :is(.empty-state, .loading-state) { min-height: 120px; font-size: 13px; }
@@ -34,10 +34,10 @@
 .app-content #main-content .provider-panel { gap: 24px; }
 .app-content #main-content .start-band { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
 .app-content #main-content .experiment-panel { gap: 24px; }
-.app-content #main-content .heading-mark { color: #7953bf; background: #eee7fa; border: 1px solid #e5def0; width: 40px; height: 40px; }
+.app-content #main-content .heading-mark { color: var(--color-purple); background: var(--color-purple-soft); border: 1px solid var(--color-purple-rule); width: 40px; height: 40px; }
 .app-content #main-content .experiment-panel > .page-heading span { display: none; }
 .app-content #main-content .experiment-panel > .page-heading p { margin-top: 6px; font-size: 13px; color: var(--color-muted); }
-.app-content #main-content .feedback-card { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: white; }
+.app-content #main-content .feedback-card { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); }
 .app-content #main-content .feedback-card textarea { border-radius: 7px; border-color: var(--color-rule-2); background: var(--color-paper); }
 .app-content #main-content .history { align-content: start; padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; }
 .app-content #main-content .history__heading h2 { font-size: 16px; }
@@ -52,7 +52,7 @@
 .app-content #main-content .review-path__title h2 { font-size: 16px; }
 .app-content #main-content .review-path__title p { display: none; }
 .app-content #main-content .review-path__scope { font-size: 12px; }
-.app-content #main-content .review-path__mark { color: #28876a; background: #edf5f0; }
+.app-content #main-content .review-path__mark { color: var(--color-green); background: var(--color-green-soft); }
 .app-content #main-content .review-path__action { min-height: 34px; font-size: 12px; font-weight: 500; border-color: var(--color-rule-2); }
 .app-content #main-content .record-section, .app-content #main-content .version-section { border: 1px solid var(--color-rule); border-radius: 10px; padding: 22px; }
 @media (max-width: 78rem) { .app-content main#main-content { padding: 28px; } }
@@ -70,7 +70,7 @@
 .app-content #main-content :is(.record-section, .version-section) h2 { font-size: 16px; font-weight: 600; }
 .app-content #main-content .metric-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .app-content #main-content .metric-card { position: relative; gap: 8px; }
-.app-content #main-content .metric-card > svg { position: absolute; right: 18px; top: 18px; width: 32px; height: 32px; padding: 7px; border: 1px solid var(--color-rule); border-radius: 8px; color: #737780; background: var(--color-paper); }
+.app-content #main-content .metric-card > svg { position: absolute; right: 18px; top: 18px; width: 32px; height: 32px; padding: 7px; border: 1px solid var(--color-rule); border-radius: 8px; color: var(--color-muted); background: var(--color-paper); }
 .app-content #main-content .metric-card > span { padding-right: 40px; font-size: 13px; }
 .app-content #main-content .metric-card strong { font: 500 26px var(--font-body); }
 .app-content #main-content .metric-card small { font-size: 12px; }
@@ -88,10 +88,10 @@
 .app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) > header span { display: none; }
 .app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) > header p { font-size: 13px; color: var(--color-muted); }
 .app-content #main-content.evaluation-workspace :is(.answer-start, .start-row) { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
-.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) input { min-height: 40px; flex: 1; border: 1px solid var(--color-rule-2); border-radius: 7px; background: white; font-size: 13px; }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) input { min-height: 40px; flex: 1; border: 1px solid var(--color-rule-2); border-radius: 7px; background: var(--color-surface); font-size: 13px; }
 .app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) button { min-height: 36px; border: 1px solid var(--color-rule-2); border-radius: 7px; font-size: 13px; }
-.app-content #main-content.evaluation-workspace :is(.answer-start, .start-row) button { padding-inline: 16px; color: white; background: var(--color-accent); border-color: var(--color-accent); }
-.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) article { border-radius: 8px; padding: 20px; background: white; }
+.app-content #main-content.evaluation-workspace :is(.answer-start, .start-row) button { padding-inline: 16px; color: var(--color-accent-ink); background: var(--color-accent); border-color: var(--color-accent); }
+.app-content #main-content.evaluation-workspace :is(.answer-panel, .stability-panel) article { border-radius: 8px; padding: 20px; background: var(--color-surface); }
 .app-content #main-content.evaluation-workspace :is(.answer-compare, .compare) { padding: 22px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
 .app-content #main-content.evaluation-workspace .selection-actions button.selected { color: var(--color-ink); }
 .app-content #main-content.evaluation-workspace .run-button { min-height: 40px; font-size: 13px; font-weight: 500; }

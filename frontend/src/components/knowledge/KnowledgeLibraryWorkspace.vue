@@ -87,18 +87,18 @@ defineExpose({ refresh });
   .library-welcome h2 { font-size: var(--text-lg); }
 }
 @media (prefers-reduced-motion: reduce) {  .reader-enter-from { transform: none; } }
-.library-welcome { min-height: 280px; padding: 40px 24px; border-color: var(--color-rule); background: #fdfdfe; }
-.document-scene { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid #e6e0ef; border-radius: 12px; background: #eee7fa; color: #7953bf; }
+.library-welcome { min-height: 280px; padding: 40px 24px; border-color: var(--color-rule); background: var(--color-surface); }
+.document-scene { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--color-purple-rule); border-radius: 12px; background: var(--color-purple-soft); color: var(--color-purple); }
 .library-welcome h2 { margin-top: 18px; font-size: 15px; }
 .library-import { min-height: 36px; margin-top: 20px; padding: 8px 14px; font-size: 13px; font-weight: 500; }
 .library-workspace { grid-template-columns: 256px minmax(0, 1fr); min-height: 360px; }
-.library-index { background: #fafbfc; padding: 16px; }
+.library-index { background: var(--color-paper); padding: 16px; }
 .library-reader { padding: 24px; }
 .reader-placeholder { min-height: 280px; }
-.reader-placeholder > svg { color: #7953bf; }
+.reader-placeholder > svg { color: var(--color-purple); }
 .reader-placeholder h2 { font-size: 15px; }
 @media (max-width: 58rem) { .library-workspace { grid-template-columns: 1fr; } }
-.document-leaf { position: absolute; inset: 9px 11px; border: 1px solid #c0a8e0; border-radius: 4px; background: #f9f5ff; transform-origin: 50% 100%; transition: transform 380ms var(--ease-out); }
+.document-leaf { position: absolute; inset: 9px 11px; border: 1px solid var(--color-purple-rule); border-radius: 4px; background: var(--color-surface); transform-origin: 50% 100%; transition: transform 380ms var(--ease-out); }
 .document-leaf:nth-child(1) { transform: translateY(-4px) rotate(-8deg); }
 .document-leaf:nth-child(2) { transform: translateY(-2px) rotate(6deg); }
 .document-scene > svg { position: relative; z-index: 1; transition: transform 380ms var(--ease-out); }

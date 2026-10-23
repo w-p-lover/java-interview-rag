@@ -118,8 +118,8 @@ defineProps<{
 
 <style scoped lang="scss">
 .feedback-panel {
-  --color-graphite: #f6f7f9;
-  --color-graphite-2: #e8eaef;
+  --color-graphite: var(--color-paper);
+  --color-graphite-2: var(--color-paper-3);
   --color-graphite-text: var(--color-ink);
   --color-graphite-muted: var(--color-muted);
   border: 1px solid var(--color-rule);
