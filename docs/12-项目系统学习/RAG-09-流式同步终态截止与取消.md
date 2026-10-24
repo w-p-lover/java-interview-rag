@@ -237,4 +237,4 @@ sequenceDiagram
 
 ## 下一课
 
-下一正文RAG10：实验如何支持采用决策，对应导航第18项。拟以`RagRetrievalEvaluationService.evaluateCase`、`RagRetrievalExperimentService.compare/decide`、`RagAnswerEvaluationService.evaluateCase`四入口，讲检索与回答指标、运行契约、DEV/HOLDOUT、护栏与采用/回退；必要支持Store仅定向读取。本轮只定位方法声明，不读取全部评估中心，不执行真实或付费评估，不把代理指标当本人掌握。
+接续正文已交付：[RAG10：评估实验与采用、回退决策](RAG-10-评估实验与采用回退决策.md)（90分钟，导航第18项）。先算来源与Chunk两套指标，再读检索/回答evaluateCase、compare/decide，区分可比条件、DEV/HOLDOUT、护栏提示和决定保存；默认离线，不执行真实或付费评估。
