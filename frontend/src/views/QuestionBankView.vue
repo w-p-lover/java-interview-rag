@@ -105,22 +105,23 @@ function refresh(): void {
       <QuestionBankTrainingPlan v-model:focus="focusDimension" :plan="trainingPlan" :loading="trainingPlanLoading" :busy="busy" />
       <div class="configuration-footer">
         <span v-if="currentDocument" class="document-version">当前版本 {{ currentDocument.version }}</span>
-        <RouterLink v-else-if="!documentsLoading && !documents.length" to="/" class="document-link">导入知识资料</RouterLink>
+        <RouterLink v-else-if="!documentsLoading && !documentError && !documents.length" to="/" class="document-link">导入知识资料</RouterLink>
         <div class="configuration-actions">
           <button v-if="!generationSubmitted" type="button" class="primary-action" :disabled="busy || !currentDocument" @click="bank.generate()"><Sparkles :size="17" aria-hidden="true" />{{ actionKey === 'generate' ? '正在提交…' : generationPending ? '重试提交' : '生成题目' }}</button>
           <button type="button" :class="generationSubmitted ? 'primary-action' : 'secondary-action'" :disabled="busy || !currentDocument" @click="bank.generate(true)"><RefreshCw :size="17" aria-hidden="true" />新生成</button>
         </div>
       </div>
     </section>
-    <p v-if="documentError" class="error-message" role="alert">{{ documentError }}</p>
+    <div v-if="documentError" class="read-error" role="alert"><p>{{ documentError }}</p><button type="button" :disabled="documentsLoading" @click="bank.loadDocuments()">重新读取资料</button></div>
     <p v-if="trainingPlanError" class="error-message" role="alert">{{ trainingPlanError }}</p>
     <p v-if="actionError && !editorError" class="error-message" role="alert">{{ actionError }}</p>
 
     <section id="bank-tasks" class="task-section" aria-labelledby="bank-tasks-title" tabindex="-1">
       <header class="section-heading"><h2 id="bank-tasks-title">最近出题任务</h2><button type="button" class="icon-action" :disabled="busy || !source" aria-label="刷新出题任务" title="刷新出题任务" @click="bank.loadTasks()"><RefreshCw :size="17" aria-hidden="true" /></button></header>
       <p v-if="taskError" class="error-message" role="alert">{{ taskError }}</p>
-      <p v-if="!tasks.length" class="empty-state">暂无出题任务。</p>
-      <ul v-else class="task-list">
+      <p v-if="!source" class="empty-state">选择知识资料后查看出题任务。</p>
+      <p v-else-if="!tasks.length && !taskError" class="empty-state">暂无出题任务。</p>
+      <ul v-if="tasks.length" class="task-list">
         <li v-for="task in tasks" :key="task.id" class="task-row">
           <div class="task-main"><strong class="task-status" :data-status="task.status">{{ taskLabels[task.status] }}</strong><span>{{ task.savedCount }} / {{ task.questionCount }} 道已保存<template v-if="task.skippedCount"> · 跳过 {{ task.skippedCount }} 道</template></span><span>{{ difficultyOptions.find(option => option.value === task.difficulty)?.label }} · 追问 {{ task.followUpCount }} 道</span></div>
           <div class="task-details"><span>{{ task.createdAt.replace('T', ' ').slice(0, 16) }} · 版本 {{ task.documentVersion }}</span><span v-if="task.recoveryCount">已自动恢复 {{ task.recoveryCount }} 次</span><span v-if="task.status === 'PROCESSING' && task.lastHeartbeatAt">最近心跳 {{ task.lastHeartbeatAt.replace('T', ' ').slice(11, 19) }}</span><span v-if="task.errorCode" class="task-failure">{{ task.errorCode === 'RECOVERY_EXHAUSTED' ? 'Worker 连续失联，已停止自动恢复' : task.errorCode }}</span></div>
@@ -132,16 +133,17 @@ function refresh(): void {
 
     </aside>
     <section id="bank-questions" class="questions-section" aria-labelledby="bank-questions-title" tabindex="-1">
-      <header class="section-heading"><h2 id="bank-questions-title">题目 · {{ questions.length }}</h2><button type="button" class="secondary-action" :disabled="busy || !currentDocument" @click="openEditor(null)"><Plus :size="17" aria-hidden="true" />手工草稿</button></header>
+      <header class="section-heading"><h2 id="bank-questions-title">题目 · {{ loading || listError || !source ? "—" : questions.length }}</h2><button type="button" class="secondary-action" :disabled="busy || !currentDocument" @click="openEditor(null)"><Plus :size="17" aria-hidden="true" />手工草稿</button></header>
       <div class="filters">
         <div class="field"><label for="bank-status-filter">状态</label><select id="bank-status-filter" v-model="filters.status" :disabled="busy"><option value="">全部状态</option><option value="DRAFT">草稿</option><option value="ACTIVE">已审核</option><option value="ARCHIVED">已停用</option><option value="STALE">待复核</option></select></div>
         <div class="field"><label for="bank-difficulty-filter">题目难度</label><select id="bank-difficulty-filter" v-model="filters.difficulty" :disabled="busy"><option value="">全部难度</option><option v-for="option in difficultyOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></div>
         <div class="field"><label for="bank-category-filter">分类</label><input id="bank-category-filter" v-model="filters.category" :disabled="busy" type="search" maxlength="100" /></div>
         <div class="field"><label for="bank-keyword-filter">关键词</label><input id="bank-keyword-filter" v-model="filters.keyword" :disabled="busy" type="search" maxlength="200" /></div>
       </div>
-      <p v-if="listError" class="error-message" role="alert">{{ listError }}</p>
-      <QuestionBankList :questions="questions" :selected-ids="selectedIds" :eligible-ids="eligibleIds" :current-version="currentDocument?.version ?? ''" :busy="busy" :loading="loading" @select="bank.toggleSelection" @edit="openEditor" @status="bank.setStatus" @remove="bank.removeQuestion" />
-      <footer class="session-actions"><span>已选 {{ selectedQuestions.length }} / {{ config.questionCount }} 道 · 可用 {{ eligibleQuestions.length }} 道</span><div><button type="button" class="secondary-action" :disabled="busy || loading || !canStartRandom" @click="start(true)"><Shuffle :size="17" aria-hidden="true" />随机组卷</button><button type="button" class="primary-action" :disabled="busy || loading || !canStartSelected" @click="start(false)"><ArrowRight :size="17" aria-hidden="true" />{{ actionKey === 'session' ? '正在创建…' : '开始面试' }}</button></div></footer>
+      <div v-if="listError" class="read-error" role="alert"><p>{{ listError }}</p><button type="button" :disabled="loading" @click="bank.loadQuestions()">重新读取题目</button></div>
+      <p v-if="!source" class="empty-state">选择知识资料后查看题目。</p>
+      <QuestionBankList v-if="source && (!listError || questions.length)" :questions="questions" :selected-ids="selectedIds" :eligible-ids="eligibleIds" :current-version="currentDocument?.version ?? ''" :busy="busy" :loading="loading" @select="bank.toggleSelection" @edit="openEditor" @status="bank.setStatus" @remove="bank.removeQuestion" />
+      <footer class="session-actions"><span>已选 {{ selectedQuestions.length }} / {{ config.questionCount }} 道 · 可用 {{ loading || listError || !source ? "—" : eligibleQuestions.length }} 道</span><div><button type="button" class="secondary-action" :disabled="busy || loading || !canStartRandom" @click="start(true)"><Shuffle :size="17" aria-hidden="true" />随机组卷</button><button type="button" class="primary-action" :disabled="busy || loading || !canStartSelected" @click="start(false)"><ArrowRight :size="17" aria-hidden="true" />{{ actionKey === 'session' ? '正在创建…' : '开始面试' }}</button></div></footer>
       <p v-if="!validSessionCapacity" class="capacity-message" role="status">正式面试首轮为 3–8 题，含固定追问最多 8 题。</p>
     </section>
 
@@ -164,7 +166,7 @@ function refresh(): void {
 .document-version, .session-actions > span { color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .configuration-actions { margin-left: auto; flex-wrap: wrap; }
 .document-link { color: var(--color-accent); }
-.primary-action, .secondary-action, .icon-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 2.75rem; padding: var(--space-xs) var(--space-md); border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); color: var(--color-ink-2); background: var(--color-surface); font-size: var(--text-sm); font-weight: 650; white-space: nowrap; }
+.primary-action, .secondary-action, .icon-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 2.75rem; padding: var(--space-xs) var(--space-md); border: var(--rule-thin) solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-ink-2); background: var(--color-surface); font-size: var(--text-sm); font-weight: 650; white-space: nowrap; }
 .primary-action { border-color: var(--color-accent); color: var(--color-accent-ink); background: var(--color-accent); }
 .icon-action { width: 2.75rem; padding: 0; }
 .secondary-action:not(:disabled):hover, .icon-action:not(:disabled):hover { color: var(--color-accent); border-color: var(--color-accent); }
@@ -191,11 +193,11 @@ function refresh(): void {
 .source-field { grid-column: 1 / -1; }
 .configuration-actions { margin-left: 0; width: 100%; }
 .configuration-actions button { flex: 1; padding-inline: 8px; font-size: 13px; }
-.task-section { padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
-.task-main, .task-details { padding-right: 0; gap: 6px; font-size: 12px; }
+.task-section { background: var(--color-surface); padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.task-main, .task-details { padding-right: 0; gap: 6px; font-size: 13px; }
 .task-main { flex-direction: column; align-items: start; }
 .resume-action { position: static; margin-top: 12px; }
-.questions-section { min-width: 0; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
+.questions-section { background: var(--color-surface); min-width: 0; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
 .filters { grid-template-columns: 1fr 1fr; gap: 14px; margin-block: 20px; }
 .section-heading h2 { font-size: 16px; }
 .session-actions { gap: 16px; }

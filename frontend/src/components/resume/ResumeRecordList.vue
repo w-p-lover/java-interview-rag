@@ -7,8 +7,9 @@ defineProps<{
   records: readonly ResumeSummary[];
   selectedId: string;
   loading: boolean;
+  error: string;
 }>();
-const emit = defineEmits<{ select: [id: string] }>();
+const emit = defineEmits<{ select: [id: string]; retry: [] }>();
 
 function formatDate(value: string): string {
   const parsed = new Date(value);
@@ -20,10 +21,11 @@ function formatDate(value: string): string {
 
 <template>
   <section id="resume-records" class="record-section" aria-labelledby="resume-records-title" tabindex="-1">
-    <header class="section-heading"><h2 id="resume-records-title">简历记录</h2><span>{{ records.length }}</span></header>
+    <header class="section-heading"><h2 id="resume-records-title">简历记录</h2><span>{{ loading || error ? "—" : records.length }}</span></header>
     <div v-if="loading && !records.length" class="skeleton-list" aria-label="正在读取简历记录"><span v-for="index in 3" :key="index"></span></div>
+    <div v-else-if="error" class="read-error" role="alert"><p>{{ error }}</p><button type="button" :disabled="loading" @click="emit('retry')">重新读取</button></div>
     <p v-else-if="!records.length" class="empty-state">还没有简历记录。</p>
-    <ol v-else class="record-list">
+    <ol v-if="records.length" class="record-list">
       <li v-for="record in records" :key="record.id">
         <button type="button" :class="{ selected: record.id === selectedId }" @click="emit('select', record.id)">
           <FileText :size="18" aria-hidden="true" />
@@ -42,9 +44,9 @@ function formatDate(value: string): string {
 .section-heading span { color: var(--color-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
 .record-list { margin: 0; padding: 0; list-style: none; }
 .record-list li { border-bottom: var(--rule-thin) solid var(--color-rule); }
-.record-list button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); width: 100%; min-height: 4.75rem; padding: var(--space-sm); border: 0; border-left: 3px solid transparent; color: var(--color-ink-2); background: transparent; text-align: left; }
+.record-list button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); width: 100%; min-height: 4.75rem; padding: var(--space-sm); border: 1px solid transparent; border-radius: 7px; color: var(--color-ink-2); background: transparent; text-align: left; }
 .record-list button:hover { background: var(--color-paper-2); }
-.record-list button.selected { border-left-color: var(--color-accent); background: var(--color-accent-soft); }
+.record-list button.selected { border-color: var(--color-control-border); background: var(--color-accent-soft); }
 .record-copy, .record-meta { display: grid; gap: var(--space-2xs); min-width: 0; }
 .record-copy strong, .record-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .record-copy strong { font-size: var(--text-sm); }

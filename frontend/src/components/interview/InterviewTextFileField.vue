@@ -8,6 +8,7 @@ const props = defineProps<{
   inputId: string;
   label: string;
   optional?: boolean;
+  sharedHintId?: string;
   rows: number;
   maxLength: number;
   placeholder: string;
@@ -110,7 +111,7 @@ async function handleFileInput(event: Event): Promise<void> {
         type="file"
         accept=".pdf,.md,.markdown,.txt,application/pdf,text/markdown,text/plain"
         :disabled="inputDisabled"
-        :aria-describedby="statusId"
+        :aria-describedby="[sharedHintId, (!sharedHintId || localError || extractionWarning) ? statusId : undefined].filter(Boolean).join(' ')"
         @change="handleFileInput"
       />
       <span class="file-mark" aria-hidden="true">
@@ -133,6 +134,7 @@ async function handleFileInput(event: Event): Promise<void> {
     </label>
 
     <p
+      v-if="!sharedHintId || localError || extractionWarning"
       :id="statusId"
       class="file-status"
       :class="{ 'is-error': localError, 'is-warning': !localError && extractionWarning }"
@@ -201,7 +203,7 @@ legend small {
   overflow: hidden;
   border-radius: var(--radius-control);
   background: var(--color-paper-2);
-  box-shadow: inset 0 0 0 var(--rule-thin) var(--color-rule);
+  box-shadow: inset 0 0 0 var(--rule-thin) var(--color-control-border);
   cursor: pointer;
   transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
 }

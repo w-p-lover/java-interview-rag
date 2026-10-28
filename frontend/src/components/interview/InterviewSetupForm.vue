@@ -274,6 +274,7 @@ onMounted(async () => {
         <InterviewTextFileField
           v-model="form.resumeText"
           input-id="resume"
+          shared-hint-id="interview-material-hint"
           label="简历"
           :rows="10"
           :max-length="50000"
@@ -284,6 +285,7 @@ onMounted(async () => {
         <InterviewTextFileField
           v-model="form.jobDescription"
           input-id="job-description"
+          shared-hint-id="interview-material-hint"
           label="岗位描述"
           optional
           :rows="5"
@@ -293,6 +295,8 @@ onMounted(async () => {
         />
 
         </div>
+
+        <p id="interview-material-hint" class="material-hint">文件只用于本场面试；扫描版 PDF 和 DOCX 暂不支持。</p>
 
         <details class="preparation-tools">
           <summary>简历分析与项目深挖</summary>
@@ -465,6 +469,7 @@ input, select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; 
 .count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .demo-note, .draft-error { padding: 12px; border-radius: 7px; background: var(--color-paper); color: var(--color-muted); font-size: 13px; }
 .draft-error, .settings-error { color: var(--color-error); }
+.material-hint { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.7; }
 .settings-note { color: var(--color-muted); font-size: 12px; line-height: 1.7; }
 .preparation-tools { border-top: 1px solid var(--color-rule); padding-top: 16px; }
 .preparation-tools summary { color: var(--color-muted); font-size: 13px; cursor: pointer; }
@@ -479,4 +484,7 @@ input, select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; 
 @media (max-width: 48rem) { .setup-wizard { grid-template-columns: 1fr; } .setup-steps { flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; padding: 14px 18px; border-right: 0; border-bottom: 1px solid var(--color-rule); } .setup-steps > i { width: 12px; height: 1px; margin: 0; } .setup-steps button, .pending-step { font-size: 12px; gap: 6px; } .materials, .settings { padding: 22px 18px; } }
 @media (max-width: 25rem) { .setup-steps { padding-inline: 10px; } .setup-steps > i { display: none; } .setup-steps button > span, .pending-step > span { width: 20px; height: 20px; } }
 @media (prefers-reduced-motion: reduce) { .materials, .settings { animation: none; } }
+@media (max-width: 48rem) {
+  .setup-steps button, .pending-step, .demo-action { min-height: 44px; font-size: 13px; }
+}
 </style>

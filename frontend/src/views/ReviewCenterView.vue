@@ -44,11 +44,11 @@ const {
 } = useUnifiedReviewCenter();
 
 const filters = computed(() => [
-  { id: "ALL" as const, label: "全部", count: summary.value.total },
-  { id: "DUE" as const, label: "今日与逾期", count: summary.value.due },
-  { id: "UPCOMING" as const, label: "后续计划", count: items.value.filter((item) => item.timing === "UPCOMING").length },
-  { id: "INTERVIEW" as const, label: "面试复习", count: summary.value.interview },
-  { id: "KNOWLEDGE" as const, label: "知识复习", count: summary.value.knowledge },
+  { id: "ALL" as const, label: "全部", count: loading.value || hasPartialFailure.value ? "—" : summary.value.total },
+  { id: "DUE" as const, label: "今日与逾期", count: loading.value || hasPartialFailure.value ? "—" : summary.value.due },
+  { id: "UPCOMING" as const, label: "后续计划", count: loading.value || hasPartialFailure.value ? "—" : items.value.filter((item) => item.timing === "UPCOMING").length },
+  { id: "INTERVIEW" as const, label: "面试复习", count: loading.value || interviewError.value ? "—" : summary.value.interview },
+  { id: "KNOWLEDGE" as const, label: "知识复习", count: loading.value || knowledgeError.value ? "—" : summary.value.knowledge },
 ]);
 
 const visibleItems = computed(() => items.value.filter((item) => {
@@ -65,6 +65,10 @@ const visibleItems = computed(() => items.value.filter((item) => {
 }));
 
 const hasPartialFailure = computed(() => Boolean(interviewError.value || knowledgeError.value));
+const filterHasFailure = computed(() => activeFilter.value === "INTERVIEW"
+  ? Boolean(interviewError.value)
+  : activeFilter.value === "KNOWLEDGE"
+    ? Boolean(knowledgeError.value) : hasPartialFailure.value);
 const actionLoadingKey = shallowRef("");
 const actionError = shallowRef("");
 
@@ -178,11 +182,11 @@ onMounted(load);
     <div v-if="hasPartialFailure" class="partial-errors" aria-label="部分路径加载状态">
       <p v-if="interviewError" role="alert">
         <AlertTriangle :size="16" aria-hidden="true" />
-        <span>{{ interviewError }}；知识复习仍可继续使用。</span>
+        <span>{{ interviewError }}</span>
       </p>
       <p v-if="knowledgeError" role="alert">
         <AlertTriangle :size="16" aria-hidden="true" />
-        <span>{{ knowledgeError }}；面试复习仍可继续使用。</span>
+        <span>{{ knowledgeError }}</span>
       </p>
     </div>
 
@@ -193,11 +197,17 @@ onMounted(load);
         正在整理复习路径…
       </div>
 
+      <div v-else-if="!visibleItems.length && filterHasFailure" class="review-empty">
+        <AlertTriangle :size="28" aria-hidden="true" />
+        <h2>复习任务未能完整加载</h2>
+        <button type="button" class="refresh-action" :disabled="loading" @click="refresh">重新读取</button>
+      </div>
+
       <div v-else-if="!visibleItems.length" class="review-empty">
         <ListChecks :size="28" aria-hidden="true" />
         <div>
-          <h2>{{ summary.total ? "当前筛选没有任务" : "还没有可复习内容" }}</h2>
-          <p v-if="!summary.total && !sessionCount">
+          <h2>{{ activeFilter !== "ALL" || summary.total ? "当前筛选没有任务" : "还没有可复习内容" }}</h2>
+          <p v-if="activeFilter === 'ALL' && !summary.total && !sessionCount">
             完成模拟面试或在知识问答中确认创建复习任务后，这里会自动汇总下一次练习。
           </p>
           <p v-else>可以切换筛选条件，或刷新获取最新学习路径。</p>
@@ -251,22 +261,22 @@ onMounted(load);
       <article>
         <ListChecks :size="19" aria-hidden="true" />
         <span>全部推荐</span>
-        <strong>{{ summary.total }}</strong>
+        <strong>{{ loading || hasPartialFailure ? "—" : summary.total }}</strong>
       </article>
       <article :class="{ urgent: summary.due > 0 }">
         <CalendarClock :size="19" aria-hidden="true" />
         <span>今日与逾期</span>
-        <strong>{{ summary.due }}</strong>
+        <strong>{{ loading || hasPartialFailure ? "—" : summary.due }}</strong>
       </article>
       <article :class="{ urgent: summary.overdue > 0 }">
         <Clock3 :size="19" aria-hidden="true" />
         <span>已经逾期</span>
-        <strong>{{ summary.overdue }}</strong>
+        <strong>{{ loading || hasPartialFailure ? "—" : summary.overdue }}</strong>
       </article>
       <article>
         <CheckCircle2 :size="19" aria-hidden="true" />
         <span>已有练习记录</span>
-        <strong>{{ summary.practiced }}</strong>
+        <strong>{{ loading || hasPartialFailure ? "—" : summary.practiced }}</strong>
       </article>
     </section>
 
@@ -281,19 +291,19 @@ onMounted(load);
 h1, h2, p { margin: 0; }
 h1 { font-size: var(--text-2xl); }
 h2 { font-size: 16px; font-weight: 600; }
-.refresh-action, .open-action, .complete-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 14px; border: 1px solid var(--color-rule-2); border-radius: 7px; background: var(--color-surface); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.refresh-action, .open-action, .complete-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 14px; border: 1px solid var(--color-control-border); border-radius: 7px; background: var(--color-surface); font-size: 13px; font-weight: 500; white-space: nowrap; }
 .refresh-action svg { color: var(--color-muted); }
 .open-action { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .review-layout { display: grid; grid-template-columns: minmax(0, 1fr) 228px; gap: 24px; align-items: start; }
 .review-queue { background: var(--color-surface); min-width: 0; border: 1px solid var(--color-rule); border-radius: 10px; overflow: clip; }
 .review-controls { display: grid; gap: 20px; padding: 22px 22px 0; }
-.review-controls p { margin-top: 6px; max-width: 40em; color: var(--color-muted); font-size: 12px; line-height: 1.7; }
+.review-controls p { margin-top: 6px; max-width: 40em; color: var(--color-muted); font-size: 13px; line-height: 1.7; }
 .review-filters { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-rule); }
 .review-filters button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 9px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-muted); font-size: 13px; }
 .review-filters button.active { color: var(--color-ink); border-bottom-color: var(--color-ink); font-weight: 600; }
 .review-filters button span { display: grid; place-items: center; min-width: 18px; height: 18px; padding-inline: 4px; border-radius: 5px; background: var(--color-paper-2); color: var(--color-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .partial-errors { display: grid; gap: 8px; padding: 16px 22px 0; }
-.partial-errors p { display: flex; align-items: start; gap: 8px; color: var(--color-warning); background: var(--color-warning-soft); padding: 10px 12px; border-radius: 6px; font-size: 12px; }
+.partial-errors p { display: flex; align-items: start; gap: 8px; color: var(--color-warning); background: var(--color-warning-soft); padding: 10px 12px; border-radius: 6px; font-size: 13px; }
 .partial-errors svg { flex-shrink: 0; margin-top: 2px; }
 .action-error { margin: 16px 22px; color: var(--color-error); font-size: 13px; }
 .review-overview { border: 1px solid var(--color-rule); border-radius: 10px; padding: 6px 20px; background: var(--color-paper); }
@@ -303,7 +313,7 @@ h2 { font-size: 16px; font-weight: 600; }
 .review-overview article:nth-child(2) svg { color: var(--color-amber); background: var(--color-amber-soft); }
 .review-overview article:nth-child(3) svg { color: var(--color-coral); background: var(--color-coral-soft); }
 .review-overview article:nth-child(4) svg { color: var(--color-green); background: var(--color-green-soft); }
-.review-overview article span { color: var(--color-muted); font-size: 12px; }
+.review-overview article span { color: var(--color-muted); font-size: 13px; }
 .review-overview article strong { font-size: 22px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .urgent strong { color: var(--color-warning); }
 .review-list { min-width: 0; }
@@ -319,7 +329,7 @@ h2 { font-size: 16px; font-weight: 600; }
 .review-copy { display: grid; gap: 8px; min-width: 0; }
 .review-item-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .review-item-heading > div { display: grid; gap: 4px; }
-.review-item-heading > div span, .review-copy small, .review-meta { color: var(--color-muted); font-size: 12px; }
+.review-item-heading > div span, .review-copy small, .review-meta { color: var(--color-muted); font-size: 13px; }
 .review-item-heading strong { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .review-copy p { font-size: 13px; color: var(--color-ink-2); }
 .timing-badge { flex-shrink: 0; padding: 3px 7px; border-radius: 5px; background: var(--color-paper-2); color: var(--color-muted); font-size: 11px; }
@@ -327,7 +337,11 @@ h2 { font-size: 16px; font-weight: 600; }
 .timing-badge.completed { color: var(--color-success); background: var(--color-success-soft); }
 .review-meta { display: flex; flex-wrap: wrap; gap: 10px; }
 .review-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.review-actions input { max-width: 144px; min-height: 34px; padding: 6px; border: 1px solid var(--color-rule-2); border-radius: 6px; background: var(--color-surface); font-size: 12px; }
-@media (max-width: 78rem) { .review-layout { grid-template-columns: minmax(0, 1fr); } .review-sidebar { grid-row: 1; } .review-overview { display: grid; grid-template-columns: repeat(4, 1fr); padding: 16px; gap: 12px; } .review-overview article { grid-template-columns: 1fr auto; gap: 10px; padding: 0 12px; } .review-overview article + article { border-top: 0; border-left: 1px solid var(--color-rule); } .review-overview article svg { grid-row: 1; } .review-overview article span { grid-row: 2; grid-column: 1 / -1; } .review-overview article strong { grid-row: 1; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.review-actions input { max-width: 144px; min-height: 34px; padding: 6px; border: 1px solid var(--color-control-border); border-radius: 6px; background: var(--color-surface); font-size: 13px; }
+@media (max-width: 78rem) { .review-layout { grid-template-columns: minmax(0, 1fr); } .review-sidebar { grid-row: auto; } .review-overview { display: grid; grid-template-columns: repeat(4, 1fr); padding: 16px; gap: 12px; } .review-overview article { grid-template-columns: 1fr auto; gap: 10px; padding: 0 12px; } .review-overview article + article { border-top: 0; border-left: 1px solid var(--color-rule); } .review-overview article svg { grid-row: 1; } .review-overview article span { grid-row: 2; grid-column: 1 / -1; } .review-overview article strong { grid-row: 1; } }
 @media (max-width: 40rem) { .review-center { gap: 22px; } .review-overview { grid-template-columns: 1fr 1fr; gap: 20px 8px; } .review-overview article:nth-child(3) { border-left: 0; } .review-controls { padding: 18px 16px 0; } .partial-errors { padding-inline: 16px; } .review-filters { gap: 0; } .review-filters button { padding-inline: 6px; } .review-empty { padding: 36px 20px; } .review-item-heading { flex-wrap: wrap; } .review-list li { padding: 18px 16px; } }
+@media (max-width: 48rem) {
+  .refresh-action, .open-action, .complete-action, .review-filters button, .review-actions input { min-height: 44px; }
+}
 </style>

@@ -16,6 +16,7 @@ import {
   useKnowledgeSearch,
 } from "@/composables/useKnowledgeSearch";
 import { completeKnowledgeReviewTask, createKnowledgeReviewTask, getKnowledgeReviewAttempts, getKnowledgeReviewPath, getKnowledgeReviewTasks, scheduleKnowledgeReviewTask, submitKnowledgeReviewAttempt, type KnowledgeAnswerClaimEvidence, type KnowledgeReviewAttempt, type KnowledgeReviewPathResult, type KnowledgeReviewTask } from "@/api/knowledge";
+import { resolveApiError } from "@/api/request";
 import KnowledgeReviewTaskList from "@/components/knowledge/KnowledgeReviewTaskList.vue";
 
 type KnowledgeMode = "catalog" | "search" | "answer";
@@ -27,7 +28,7 @@ const highlightedReviewTaskId = computed(() => {
 });
 const initialMode = route.query.mode;
 const activeMode = shallowRef<KnowledgeMode>(
-  initialMode === "search" || initialMode === "answer" ? initialMode : "catalog",
+  initialMode === "search" || initialMode === "catalog" ? initialMode : "answer",
 );
 const reviewTasks = shallowRef<KnowledgeReviewTask[]>([]);
 const reviewAttempts = shallowRef<Record<string, KnowledgeReviewAttempt[]>>({});
@@ -97,7 +98,7 @@ async function handleAddReview(claim: KnowledgeAnswerClaimEvidence): Promise<voi
     const task = await createKnowledgeReviewTask(submittedQuestion.value, claim);
     reviewTasks.value = [task, ...reviewTasks.value.filter((item) => item.id !== task.id)];
   } catch (error) {
-    reviewError.value = error instanceof Error ? error.message : "加入复习失败";
+    reviewError.value = resolveApiError(error, "加入复习失败");
   }
 }
 
@@ -107,7 +108,7 @@ async function handleCompleteReview(task: KnowledgeReviewTask): Promise<void> {
     reviewTasks.value = reviewTasks.value.map((item) => item.id === task.id ? updated : item);
     reviewPath.value = await getKnowledgeReviewPath();
   }
-  catch (error) { reviewError.value = error instanceof Error ? error.message : "完成复习失败"; }
+  catch (error) { reviewError.value = resolveApiError(error, "完成复习失败"); }
 }
 
 async function handleScheduleReview(task: KnowledgeReviewTask, event: Event): Promise<void> {
@@ -117,7 +118,7 @@ async function handleScheduleReview(task: KnowledgeReviewTask, event: Event): Pr
     reviewTasks.value = reviewTasks.value.map((item) => item.id === task.id ? updated : item);
     reviewPath.value = await getKnowledgeReviewPath();
   }
-  catch (error) { reviewError.value = error instanceof Error ? error.message : "安排复习失败"; }
+  catch (error) { reviewError.value = resolveApiError(error, "安排复习失败"); }
 }
 
 async function handleSubmitReview(task: KnowledgeReviewTask, answer: string): Promise<void> {
@@ -126,7 +127,7 @@ async function handleSubmitReview(task: KnowledgeReviewTask, answer: string): Pr
     reviewAttempts.value = { ...reviewAttempts.value, [task.id]: await getKnowledgeReviewAttempts(task.id) };
     reviewPath.value = await getKnowledgeReviewPath();
     reviewError.value = "复习回答已提交并完成评分。";
-  } catch (error) { reviewError.value = error instanceof Error ? error.message : "复习评分失败"; }
+  } catch (error) { reviewError.value = resolveApiError(error, "复习评分失败"); }
 }
 
 onMounted(async () => {
@@ -136,7 +137,7 @@ onMounted(async () => {
     await nextTick();
     await focusReviewTask(highlightedReviewTaskId.value);
   }
-  catch (error) { reviewError.value = error instanceof Error ? error.message : "复习任务加载失败"; }
+  catch (error) { reviewError.value = resolveApiError(error, "复习任务加载失败"); }
 });
 
 async function focusReviewTask(taskId: string): Promise<void> {

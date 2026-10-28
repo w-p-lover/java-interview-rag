@@ -223,17 +223,17 @@ onUnmounted(() => {
 .search-trigger { display: flex; align-items: center; gap: 10px; order: 1; min-height: 38px; margin-top: 24px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-muted); text-align: left; font-size: 14px; }
 .search-trigger:hover { border-color: var(--color-rule); background: var(--color-surface); }
 .search-trigger kbd { margin-left: auto; padding: 0 5px; border: 1px solid var(--color-rule); border-radius: 4px; font: 10px var(--font-body); background: var(--color-paper-2); }
-.nav-indicator { position: absolute; left: 0; top: 0; pointer-events: none; border: 1px solid var(--color-rule-2); border-radius: 8px; background: var(--color-surface); transition: transform 260ms var(--ease-out), width 260ms var(--ease-out), height 260ms var(--ease-out); }
+.nav-indicator { position: absolute; left: 0; top: 0; pointer-events: none; border: 1px solid var(--color-rule-2); border-radius: 8px; background: var(--color-surface); transition: transform 260ms var(--ease-out); }
 .has-indicator .nav-link[aria-current="page"] { background: transparent; border-color: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .nav-indicator, .nav-link, .nav-link svg { transition: none; } }
 @media (max-width: 60rem) {
  .workspace-header { flex-shrink: 0; margin-bottom: 12px; }
  .header-inner { display: grid; grid-template-columns: 1fr auto; height: auto; padding: 0 4px; }
- .brand { min-height: 48px; padding-left: 4px; }
- .search-trigger { grid-column: 2; grid-row: 1; margin: 0; min-height: 38px; align-self: center; }
- .header-links { grid-column: 1 / -1; flex-direction: row; margin-top: 8px; gap: 4px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
+ .brand { min-height: 44px; padding-left: 4px; }
+ .search-trigger { grid-column: 2; grid-row: 1; margin: 0; min-height: 44px; align-self: center; }
+ .header-links { grid-column: 1 / -1; flex-direction: row; margin-top: 4px; gap: 4px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
  .header-links::-webkit-scrollbar { display: none; }
- .nav-link { min-height: 40px; padding: 8px 12px; gap: 8px; }
+ .nav-link { min-height: 44px; padding: 8px 12px; gap: 8px; }
  .nav-secondary-start { margin: 0 0 0 12px; border-top-color: transparent; border-left-color: var(--color-rule); }
 }
 @media (max-width: 40rem) { .workspace-header { padding: 8px 12px 0; } .search-trigger kbd { display: none; } .brand strong { font-size: 15px; } }

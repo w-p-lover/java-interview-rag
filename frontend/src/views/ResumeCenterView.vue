@@ -43,8 +43,8 @@ function select(id: string): void {
     <p v-if="center.actionMessage.value" class="success-message" role="status">{{ center.actionMessage.value }}</p>
 
     <div class="resume-grid">
-      <ResumeRecordList :records="center.records.value" :selected-id="center.selectedId.value" :loading="center.loading.value" @select="select" />
-      <ResumeVersionHistory :detail="center.detail.value" :loading="center.detailLoading.value" :switching-version-id="center.switchingVersionId.value" @switch="center.switchCurrent" />
+      <ResumeRecordList :records="center.records.value" :selected-id="center.selectedId.value" :loading="center.loading.value" :error="center.recordsError.value" @retry="center.loadRecords()" @select="select" />
+      <ResumeVersionHistory :detail="center.detail.value" :loading="center.detailLoading.value" :error="center.detailError.value" @retry="center.select(center.selectedId.value)" :switching-version-id="center.switchingVersionId.value" @switch="center.switchCurrent" />
     </div>
     <ResumeFactComparison :detail="center.detail.value" />
     </div>
@@ -58,7 +58,7 @@ function select(id: string): void {
 .page-heading h1, .page-heading p { margin: 0; }
 .page-heading h1 { font-size: var(--text-2xl); letter-spacing: 0; }
 .page-heading p { margin-top: var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); }
-.icon-action { display: inline-grid; width: 2.75rem; height: 2.75rem; place-items: center; border: var(--rule-thin) solid var(--color-rule-2); border-radius: var(--radius-control); color: var(--color-ink-2); background: var(--color-surface); }
+.icon-action { display: inline-grid; width: 2.75rem; height: 2.75rem; place-items: center; border: var(--rule-thin) solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-ink-2); background: var(--color-surface); }
 .resume-grid { display: grid; grid-template-columns: minmax(17rem, 0.38fr) minmax(0, 1fr); gap: var(--space-2xl); padding-top: var(--space-xl); }
 .error-message, .success-message { margin: var(--space-md) 0 0; padding: var(--space-sm) var(--space-md); border: var(--rule-thin) solid; font-size: var(--text-sm); }
 .error-message { border-color: var(--color-error-rule); color: var(--color-error); background: var(--color-error-soft); }

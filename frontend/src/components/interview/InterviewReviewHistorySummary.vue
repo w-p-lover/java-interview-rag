@@ -33,7 +33,7 @@ const progress = computed(() => props.history.totalTaskCount
       aria-valuemax="100"
       :aria-valuenow="progress"
     >
-      <span :style="{ width: `${progress}%` }"></span>
+      <span :style="{ transform: `scaleX(${progress / 100})` }"></span>
     </div>
   </section>
 </template>
@@ -89,9 +89,11 @@ const progress = computed(() => props.history.totalTaskCount
 
 .history-track span {
   display: block;
+  width: 100%;
   height: 100%;
+  transform-origin: left;
   border-radius: inherit;
   background: var(--color-accent);
-  transition: width var(--dur-long) var(--ease-out);
+  transition: transform var(--dur-long) var(--ease-out);
 }
 </style>

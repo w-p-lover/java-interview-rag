@@ -12,6 +12,7 @@
   --color-faint: #6c727d;
   --color-rule: #c8d1de;
   --color-rule-2: #a2afc1;
+  --color-control-border: #7b899e;
   --color-accent: #202124;
   --color-accent-strong: #08090b;
   --color-accent-soft: #f1f2f4;
@@ -127,6 +128,7 @@
   --color-faint: #9ba8bd;
   --color-rule: #354054;
   --color-rule-2: #48566d;
+  --color-control-border: #7a8ba5;
   --color-accent: #e5ecf8;
   --color-accent-strong: #ffffff;
   --color-accent-soft: #2b3547;

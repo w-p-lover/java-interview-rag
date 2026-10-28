@@ -23,9 +23,9 @@
 
 ## 颜色、排版与交互
 
-- 背景 #f2f4f7，内容 #fff，正文 #202124，次级 #626873，边框 #c8d1de，控件/外框边线 #a2afc1，主操作 #202124。
+- 背景 #f2f4f7，内容 #fff，正文 #202124，次级 #626873，边框 #c8d1de，外框边线 #a2afc1，控件边线 #7b899e（深色 #7a8ba5），主操作 #202124。
 - 图标按导航语义使用紫、青、蓝、橙、绿；颜色不作为唯一状态信号。
-- 正文 15px，页面标题 26px，模块标题 16px；导航 14px，主要控件文字 13px；控件 38–42px，面板圆角 10px。
+- 正文 15px，页面标题 26px，模块标题 16px；导航 14px，主要控件文字 13px；桌面控件 38–42px，手机主要操作最小 44px，面板圆角 10px。
 - 页面短距进入、导航图标轻移、选项滑动、抽屉打开关闭；尊重 prefers-reduced-motion。
 - 动效参考：[Shimmer Button](https://www.rewampui.com/components/shimmer-button)、[Morphing Tab Navbar](https://www.rewampui.com/components/morphing-tab-navbar)、[Folder Tab Card](https://www.rewampui.com/components/folder-tab-card)、[Fluid Morph Orb](https://www.rewampui.com/components/fluid-morph-orb)。借鉴流光、选中背景迁移、文件层次与流体材质，适配现有业务入口，不照搬演示页布局。
 - 动效限制在按钮、导航、资料入口及 28px 问答指示球；禁用操作停止流光，减少动态效果偏好下关闭动画和聚光，键盘焦点保留。
@@ -47,3 +47,10 @@ App 负责唯一的外框和页面宽度；WorkspaceHeader 负责导航与原有
 | --- | --- | --- |
 | `frontend/public/backgrounds/astral-snow.webp` | [Wallhaven og2m75](https://wallhaven.cc/w/og2m75)，作者标签 wboss，[Pixiv 作者主页](https://www.pixiv.net/en/users/23291755) | 保留 2370×1000，WebP 质量 83，约 287 KiB；浅色雪景 |
 | `frontend/public/backgrounds/astral-depths.webp` | [Wallhaven yqkr6g](https://wallhaven.cc/w/yqkr6g)，上传者 Izumi123，页面链接的[来源动态](https://www.bilibili.com/opus/1255659497464004692) | 5311×2988 缩小为 2400×1350，WebP 质量 83，约 446 KiB；深色蓝色场景 |
+
+## 2026-10-28 审核收口
+
+- 输入控件使用独立的 `--color-control-border`，内容分割线继续使用原有轻边线。题库与简历记录、版本面板使用实色背景，场景只在外层和顶部展示。
+- 加载、读取失败、真实空数据分别展示；失败计数用“—”，保留已成功加载的分支与重试入口，不用零或空状态代替读取失败。简历读取错误与保存、切换错误分开。
+- `/answer` 默认进入问答，显式 `mode=catalog` 和 `mode=search` 保留。窄屏复习队列排在统计概览前；手机导航、主题按钮和主要操作保持触摸面积。
+- 面试材料共享格式/用途提示，两个文件输入仍通过 `aria-describedby` 关联说明，各自的读取错误和警告独立显示。导航背景只过渡位置，复习进度通过缩放更新，继续支持减少动态效果偏好。

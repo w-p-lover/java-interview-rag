@@ -21,6 +21,8 @@ export function useResumeCenter() {
   const saving = shallowRef(false);
   const switchingVersionId = shallowRef("");
   const error = shallowRef("");
+  const recordsError = shallowRef("");
+  const detailError = shallowRef("");
   const actionMessage = shallowRef("");
   let disposed = false;
   let listController: AbortController | null = null;
@@ -35,6 +37,7 @@ export function useResumeCenter() {
     listController = controller;
     loading.value = true;
     error.value = "";
+    recordsError.value = "";
     try {
       const result = await listResumes(controller.signal);
       if (disposed) return;
@@ -45,10 +48,11 @@ export function useResumeCenter() {
       else {
         selectedId.value = "";
         detail.value = null;
+        detailError.value = "";
       }
     } catch (requestError) {
       if (!disposed && !controller.signal.aborted) {
-        error.value = resolveApiError(requestError, "读取简历记录失败");
+        recordsError.value = resolveApiError(requestError, "读取简历记录失败");
       }
     } finally {
       if (!disposed) loading.value = false;
@@ -62,13 +66,15 @@ export function useResumeCenter() {
     detailController = controller;
     selectedId.value = id;
     detailLoading.value = true;
+    detail.value = null;
     error.value = "";
+    detailError.value = "";
     try {
       const result = await getResumeDetail(id, controller.signal);
       if (!disposed && selectedId.value === id) detail.value = result;
     } catch (requestError) {
       if (!disposed && !controller.signal.aborted) {
-        error.value = resolveApiError(requestError, "读取简历版本失败");
+        detailError.value = resolveApiError(requestError, "读取简历版本失败");
       }
     } finally {
       if (!disposed && selectedId.value === id) detailLoading.value = false;
@@ -85,6 +91,7 @@ export function useResumeCenter() {
       if (disposed) return null;
       selectedId.value = result.detail.id;
       detail.value = result.detail;
+      detailError.value = "";
       actionMessage.value = result.duplicate
         ? `已存在相同文件，定位到第 ${result.detail.versions.find((item) => item.id === result.savedVersionId)?.versionNumber ?? "-"} 版。`
         : `已保存第 ${result.detail.versions.find((item) => item.id === result.savedVersionId)?.versionNumber ?? "-"} 版。`;
@@ -128,7 +135,7 @@ export function useResumeCenter() {
   return {
     records: readonly(records), selectedId, detail: readonly(detail),
     selectedRecord, loading, detailLoading, saving, switchingVersionId,
-    busy, error, actionMessage,
+    busy, error, recordsError, detailError, actionMessage,
     loadRecords, select, upload, switchCurrent,
   };
 }
