@@ -98,8 +98,8 @@ function refresh(): void {
     <aside class="bank-sidebar">
     <section id="bank-configuration" class="configuration" aria-label="资料与出题配置" tabindex="-1">
       <div class="field source-field"><label for="bank-source">知识资料</label><select id="bank-source" v-model="source" :disabled="documentsLoading || busy"><option value="" disabled>选择知识资料</option><option v-if="source && !currentDocument" :value="source">{{ source }}（不可用）</option><option v-for="document in documents" :key="document.source" :value="document.source">{{ document.source }}</option></select></div>
-      <div class="field"><label for="bank-skill">Skill</label><select id="bank-skill" v-model="config.skill" :disabled="busy"><option v-for="option in skillOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></div>
-      <div class="field"><label for="bank-difficulty">出题 / 面试难度</label><select id="bank-difficulty" v-model="config.difficulty" :disabled="busy"><option v-for="option in difficultyOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></div>
+      <div class="field wide-field"><label for="bank-skill">Skill</label><select id="bank-skill" v-model="config.skill" :disabled="busy"><option v-for="option in skillOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></div>
+      <div class="field wide-field"><label for="bank-difficulty">出题 / 面试难度</label><select id="bank-difficulty" v-model="config.difficulty" :disabled="busy"><option v-for="option in difficultyOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></div>
       <div class="field"><label for="bank-count">首轮题量</label><select id="bank-count" v-model="config.questionCount" :disabled="busy"><option v-for="count in 8" :key="count" :value="count">{{ count }} 道</option></select></div>
       <div class="field"><label for="bank-follow-count">每题固定追问</label><select id="bank-follow-count" v-model="config.followUpCount" :disabled="busy"><option v-for="count in [0, 1, 2]" :key="count" :value="count">{{ count }} 道</option></select></div>
       <QuestionBankTrainingPlan v-model:focus="focusDimension" :plan="trainingPlan" :loading="trainingPlanLoading" :busy="busy" />
@@ -107,8 +107,8 @@ function refresh(): void {
         <span v-if="currentDocument" class="document-version">当前版本 {{ currentDocument.version }}</span>
         <RouterLink v-else-if="!documentsLoading && !documentError && !documents.length" to="/" class="document-link">导入知识资料</RouterLink>
         <div class="configuration-actions">
-          <button v-if="!generationSubmitted" type="button" class="primary-action" :disabled="busy || !currentDocument" @click="bank.generate()"><Sparkles :size="17" aria-hidden="true" />{{ actionKey === 'generate' ? '正在提交…' : generationPending ? '重试提交' : '生成题目' }}</button>
-          <button type="button" :class="generationSubmitted ? 'primary-action' : 'secondary-action'" :disabled="busy || !currentDocument" @click="bank.generate(true)"><RefreshCw :size="17" aria-hidden="true" />新生成</button>
+          <button v-if="!generationSubmitted" type="button" class="primary-action shimmer-action" :disabled="busy || !currentDocument" @click="bank.generate()"><Sparkles :size="17" aria-hidden="true" />{{ actionKey === 'generate' ? '正在提交…' : generationPending ? '重试提交' : '生成题目' }}</button>
+          <button type="button" :class="generationSubmitted ? 'primary-action shimmer-action' : 'secondary-action'" :disabled="busy || !currentDocument" @click="bank.generate(true)"><RefreshCw :size="17" aria-hidden="true" />新生成</button>
         </div>
       </div>
     </section>
@@ -143,7 +143,7 @@ function refresh(): void {
       <div v-if="listError" class="read-error" role="alert"><p>{{ listError }}</p><button type="button" :disabled="loading" @click="bank.loadQuestions()">重新读取题目</button></div>
       <p v-if="!source" class="empty-state">选择知识资料后查看题目。</p>
       <QuestionBankList v-if="source && (!listError || questions.length)" :questions="questions" :selected-ids="selectedIds" :eligible-ids="eligibleIds" :current-version="currentDocument?.version ?? ''" :busy="busy" :loading="loading" @select="bank.toggleSelection" @edit="openEditor" @status="bank.setStatus" @remove="bank.removeQuestion" />
-      <footer class="session-actions"><span>已选 {{ selectedQuestions.length }} / {{ config.questionCount }} 道 · 可用 {{ loading || listError || !source ? "—" : eligibleQuestions.length }} 道</span><div><button type="button" class="secondary-action" :disabled="busy || loading || !canStartRandom" @click="start(true)"><Shuffle :size="17" aria-hidden="true" />随机组卷</button><button type="button" class="primary-action" :disabled="busy || loading || !canStartSelected" @click="start(false)"><ArrowRight :size="17" aria-hidden="true" />{{ actionKey === 'session' ? '正在创建…' : '开始面试' }}</button></div></footer>
+      <footer class="session-actions"><span>已选 {{ selectedQuestions.length }} / {{ config.questionCount }} 道 · 可用 {{ loading || listError || !source ? "—" : eligibleQuestions.length }} 道</span><div><button type="button" class="secondary-action" :disabled="busy || loading || !canStartRandom" @click="start(true)"><Shuffle :size="17" aria-hidden="true" />随机组卷</button><button type="button" class="primary-action shimmer-action" :disabled="busy || loading || !canStartSelected" @click="start(false)"><ArrowRight :size="17" aria-hidden="true" />{{ actionKey === 'session' ? '正在创建…' : '开始面试' }}</button></div></footer>
       <p v-if="!validSessionCapacity" class="capacity-message" role="status">正式面试首轮为 3–8 题，含固定追问最多 8 题。</p>
     </section>
 
@@ -153,7 +153,7 @@ function refresh(): void {
 </template>
 
 <style scoped lang="scss">
-.question-bank { min-width: 0; }
+.question-bank { min-width: 0; container-type: inline-size; }
 .bank-heading, .section-heading, .configuration-footer, .configuration-actions, .session-actions, .session-actions > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .bank-heading { padding-bottom: var(--space-lg); border-bottom: 0; }
 .bank-heading h1 { margin: 0; font-family: var(--font-body); font-size: var(--text-2xl); letter-spacing: 0; }
@@ -187,20 +187,83 @@ function refresh(): void {
 @media (max-width: 68rem) { .configuration { grid-template-columns: repeat(2, minmax(0, 1fr)); } .source-field { grid-column: 1 / -1; } }
 @media (max-width: 48rem) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .session-actions > div { width: 100%; } .session-actions > div > button { flex: 1; padding-inline: var(--space-sm); } }
 
-.bank-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 12px; }
-.bank-sidebar { display: grid; gap: 20px; min-width: 0; }
-.configuration { grid-template-columns: 1fr 1fr; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.bank-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: var(--space-lg); align-items: start; margin-top: var(--space-sm); }
+.bank-sidebar { display: grid; gap: var(--space-lg); min-width: 0; }
+.configuration { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--space-md); padding: var(--space-lg); border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-surface); }
+.wide-field { grid-column: 1 / -1; }
 .source-field { grid-column: 1 / -1; }
-.configuration-actions { margin-left: 0; width: 100%; }
-.configuration-actions button { flex: 1; padding-inline: 8px; font-size: 13px; }
-.task-section { background: var(--color-surface); padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
-.task-main, .task-details { padding-right: 0; gap: 6px; font-size: 13px; }
-.task-main { flex-direction: column; align-items: start; }
+.configuration-footer { gap: var(--space-md); }
+.configuration-actions { margin-left: 0; width: 100%; gap: var(--space-sm); }
+.configuration-actions button { min-height: 44px; padding-inline: var(--space-sm); font-size: 14px; }
+.configuration-actions .primary-action { flex: 1; }
+.task-section { background: var(--color-surface); padding: var(--space-lg); border: 1px solid var(--color-rule); border-radius: 10px; }
+.task-main, .task-details { padding-right: 0; gap: var(--space-xs); font-size: 13px; }
+.task-main { flex-direction: row; align-items: center; }
+.task-main > span:last-child { flex-basis: 100%; color: var(--color-muted); }
 .resume-action { position: static; margin-top: 12px; }
-.questions-section { background: var(--color-surface); min-width: 0; padding: 20px; border: 1px solid var(--color-rule); border-radius: 10px; }
-.filters { grid-template-columns: 1fr 1fr; gap: 14px; margin-block: 20px; }
+.questions-section { background: var(--color-surface); min-width: 0; padding: var(--space-lg); border: 1px solid var(--color-rule); border-radius: 10px; }
+.filters { grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-block: var(--space-lg); }
 .section-heading h2 { font-size: 16px; }
 .session-actions { gap: 16px; }
-@media (max-width: 78rem) { .bank-layout { grid-template-columns: 1fr; } .bank-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); align-items: start; } .configuration { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 48rem) { .bank-sidebar { grid-template-columns: 1fr; } .questions-section, .configuration, .task-section { padding: 18px; } }
+@container (max-width: 850px) {
+  .bank-layout { grid-template-columns: minmax(0, 1fr); }
+  .bank-sidebar { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: start; }
+}
+@container (max-width: 580px) {
+  .bank-sidebar { grid-template-columns: minmax(0, 1fr); }
+  .questions-section, .configuration, .task-section { padding: var(--space-md); }
+}
+/* 原生选择行为保留；支持可定制 select 的浏览器同步美化展开列表。 */
+#main-content.question-bank :deep(select) {
+  appearance: none;
+  min-height: 44px;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%237b899e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+#main-content.question-bank :deep(select:not(:disabled):hover) { border-color: var(--color-purple); background-color: var(--color-purple-soft); }
+#main-content.question-bank :deep(select:focus-visible) { border-color: var(--color-focus); }
+@supports (appearance: base-select) {
+  #main-content.question-bank :deep(select), #main-content.question-bank :deep(select::picker(select)) { appearance: base-select; }
+  #main-content.question-bank :deep(select) { background-image: none; padding-right: 12px; align-items: center; }
+  #main-content.question-bank :deep(select::picker-icon) {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%237b899e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: transform 200ms var(--ease-out);
+  }
+  #main-content.question-bank :deep(select:open::picker-icon) { transform: rotate(180deg); }
+  #main-content.question-bank :deep(select::picker(select)) {
+    margin-block: 6px;
+    padding: 6px;
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid var(--color-control-border);
+    border-radius: 10px;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    box-shadow: 0 4px 8px var(--color-shadow);
+  }
+  #main-content.question-bank :deep(option) { min-height: 40px; gap: 12px; padding: 8px 12px; border-radius: 6px; white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
+  #main-content.question-bank :deep(option:checked) { color: var(--color-ink); background: var(--color-purple-soft); font-weight: 600; }
+  #main-content.question-bank :deep(option:not(:disabled):hover), #main-content.question-bank :deep(option:focus) { background: var(--color-paper-2); }
+  #main-content.question-bank :deep(option::checkmark) { color: var(--color-purple); }
+  @media (prefers-reduced-motion: no-preference) {
+    #main-content.question-bank :deep(select:open::picker(select)) { animation: bank-picker-in 160ms var(--ease-out); }
+  }
+}
+@keyframes bank-picker-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { #main-content.question-bank :deep(select), #main-content.question-bank :deep(select::picker-icon) { transition: none; } }
+
 </style>

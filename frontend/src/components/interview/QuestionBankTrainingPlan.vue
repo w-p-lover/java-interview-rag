@@ -34,11 +34,12 @@ const focus = defineModel<string>("focus", { required: true });
 <style scoped lang="scss">
 .training-plan {
   display: grid;
-  grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 2fr);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-items: start;
   gap: var(--space-md);
   grid-column: 1 / -1;
-  padding-block: var(--space-sm);
+  padding-block: var(--space-lg);
   border-block: var(--rule-thin) solid var(--color-rule);
 }
 
@@ -67,8 +68,8 @@ const focus = defineModel<string>("focus", { required: true });
 
 .quota-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs);
 }
 
 .quota-list > div {
@@ -77,17 +78,21 @@ const focus = defineModel<string>("focus", { required: true });
   justify-content: space-between;
   gap: var(--space-sm);
   min-height: 2.75rem;
-  padding-inline: var(--space-sm);
-  border-left: 3px solid var(--color-rule-2);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: 7px;
   color: var(--color-muted);
-  background: var(--color-paper-2);
+  background: transparent;
   font-size: var(--text-xs);
 }
 
 .quota-list > div.focused {
-  border-color: var(--color-accent);
+  border-color: var(--color-purple-rule);
+  background: var(--color-purple-soft);
   color: var(--color-ink-2);
 }
+
+.quota-list span { min-width: 0; overflow-wrap: anywhere; }
 
 .quota-list strong {
   color: var(--color-accent-strong);
