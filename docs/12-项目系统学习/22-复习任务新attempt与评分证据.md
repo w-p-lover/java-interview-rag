@@ -191,4 +191,4 @@ flowchart TD
 
 ## 下一课
 
-下一正文为“导航第23项｜缓存如何避免返回过期知识”：从RedisRagAnswerCache.get/put、RagAnswerService.answerCacheKey/readCache切入，讲知识版本/索引契约/Prompt与历史如何构成键、TTL、失败旁路及不能保证的并发回源和配置变更边界。今天只为周期复盘核对这些局部，不将其当完整缓存课交付。固定入口：[学习导航](00-学习导航.md)。
+接续正文已交付：[导航第23项｜缓存如何避免返回过期知识](23-回答缓存版本键TTL与故障旁路.md)（90分钟），从A/B资料和版本键例子进入get/put、answerCacheKey/readCache，解释TTL、命中、并发及模型/发布代变更边界。默认离线，不查询Redis或调用模型。固定入口：[学习导航](00-学习导航.md)。
