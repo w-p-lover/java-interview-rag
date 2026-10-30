@@ -201,4 +201,4 @@ sequenceDiagram
 
 ## 下一课
 
-下一正文“导航第24项｜模型建议为何不是工具授权”：InterviewReviewAssistantService.respond、InterviewReviewTools.scheduleReviewTask、InterviewAssistantRequestContext.requireSessionScope/requireScheduleConfirmation，解释工具参数、请求作用域、结构化确认、重试与副作用，复用已读局部并补完整业务链。默认离线，不调用真实工具或改期。固定入口：[学习导航](00-学习导航.md)。
+下一正文[导航第24项｜模型建议为何不是工具授权](24-模型工具参数请求作用域与改期确认.md)（90分钟）：InterviewReviewAssistantService.respond、InterviewReviewTools.scheduleReviewTask、InterviewAssistantRequestContext.requireSessionScope/requireScheduleConfirmation，解释工具参数、请求作用域、结构化确认、重试与副作用，复用已读局部并补完整业务链。默认离线，不调用真实工具或改期。固定入口：[学习导航](00-学习导航.md)。
