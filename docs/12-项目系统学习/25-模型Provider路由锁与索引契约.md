@@ -193,4 +193,4 @@ reload需解密得到RuntimeConfig.apiKey，创建客户端需使用它，所以
 
 ## 下一课
 
-下一正文导航第26项“Spring事务在哪生效”：以MySqlModelProviderStore.initialize、Registry.mutate、MySqlResumeCenterStore.saveVersion/switchCurrent四入口，核对显式TransactionTemplate、Bean/代理边界、异常与数据库/文件/异步分界；下一轮定向补读事务体与必要Mapper/配置，不凭类名推断@Transactional。默认离线，不写库或做本人现场实验。固定入口：[学习导航](00-学习导航.md)。
+下一正文[导航第26项｜Spring事务在哪生效](26-Spring事务模板代理与跨存储边界.md)（90分钟）：以MySqlModelProviderStore.initialize、Registry.mutate、MySqlResumeCenterStore.saveVersion/switchCurrent四入口，核对显式TransactionTemplate、Bean/代理边界、异常与数据库/文件/异步分界；下一轮定向补读事务体与必要Mapper/配置，不凭类名推断@Transactional。默认离线，不写库或做本人现场实验。固定入口：[学习导航](00-学习导航.md)。
