@@ -185,4 +185,4 @@ MySQL本地事务不能撤回已执行HTTP/Chat/Embedding费用、Qdrant/Lucene�
 
 ## 下一课
 
-下一正文导航第27项“MySQL现场如何解释”：从ResumeCenterMapper.lockRecord/updateCurrentVersion、MySqlResumeCenterStore.saveInTransaction、InterviewSessionMapper.updateState四方法，对照唯一键/条件SQL与既有RR双连接课程，解释快照读/当前读、索引/锁等待证据。默认离线预测与读图，不自动运行既有实验脚本、连接参考项目库或改隔离；本人以后实际操作再单独更新能力证据。固定入口：[学习导航](00-学习导航.md)。
+接续正文[导航第27项｜MySQL现场如何解释](27-MySQL快照当前读版本条件与锁等待.md)已交付：从ResumeCenterMapper.lockRecord/updateCurrentVersion、MySqlResumeCenterStore.saveInTransaction、InterviewSessionMapper.updateState四方法解释快照/当前读、索引/唯一键与锁等待，补锁后普通MAX旧快照和会话条件写的离线推演。复用既有RR历史记录，不自动运行脚本/SQL或改隔离；本人实际操作以后另记证据。固定入口：[学习导航](00-学习导航.md)。
