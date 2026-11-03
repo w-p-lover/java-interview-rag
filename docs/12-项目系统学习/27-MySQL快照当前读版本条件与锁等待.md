@@ -218,4 +218,4 @@ Spring若把相关失败翻译为运行时异常并让它逃出拥有事务的�
 
 ## 下一课
 
-导航第28项“监控如何判断真实失败”：从BusinessRequestMetricsFilter.doFilterInternal、BusinessObservabilityService.overview、KnowledgeDocumentTaskMetrics.failed、MicrometerRagAnswerCacheObserver.miss进入，区分HTTP与业务结果、任务终态与计数、缓存MISS与故障旁路、Counter/Timer/低基数及MDC；沿本项目Q8证据链，默认离线，不启动服务、抓取运行指标或重跑旧付费样本。固定入口：[学习导航](00-学习导航.md)。
+接续正文[导航第28项｜监控如何判断真实失败](28-HTTP业务终态指标口径与日志关联.md)已交付：从BusinessRequestMetricsFilter.doFilterInternal、BusinessObservabilityService.overview、KnowledgeDocumentTaskMetrics.failed、MicrometerRagAnswerCacheObserver.miss四入口，区分HTTP/业务/证据、累计/窗口、任务计数/实际active、缓存MISS/故障旁路及MDC线程边界。默认离线，不启动服务或重跑旧样本；固定入口：[学习导航](00-学习导航.md)。
