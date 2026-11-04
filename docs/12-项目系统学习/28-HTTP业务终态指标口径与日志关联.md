@@ -211,4 +211,4 @@ Java线程池复用线程，跨线程关联通常需要提交时复制必要上�
 
 ## 下一课
 
-导航第29项“JVM如何定位卡住与内存问题”：从KnowledgeDocumentTaskExecutorConfiguration.knowledgeDocumentTaskExecutor、KnowledgeDocumentTaskService.schedule/timeout与KnowledgeRetrievalDeadline.snapshot四入口，解释有界线程池、Future中断与物理释放、线程栈/GC后存活堆/RSS、ThreadLocal和诊断成本。复用既有执行器/JVM材料，默认离线读栈/画保留链，不运行jcmd/JFR/heap dump、不制造OOM或启停服务。固定入口：[学习导航](00-学习导航.md)。
+接续正文[导航第29项｜JVM如何定位卡住与内存问题](29-线程池中断线程栈与堆内外诊断.md)已交付：从资料执行器配置、schedule/timeout与检索snapshot四入口解释有界排队、中断/实际退出、合成线程栈、GC后堆/RSS、ThreadLocal与诊断成本。复用既有执行器/JVM包，默认离线，不执行jcmd/JFR/heap dump或启停服务；固定入口：[学习导航](00-学习导航.md)。
