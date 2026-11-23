@@ -15,15 +15,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -255,10 +260,89 @@ class InterviewSessionServiceTest {
         verifyNoInteractions(store);
     }
 
+    @Test
+    void rejectsOverlappingAnswersBeforeEvaluationAndDoesNotBlockOtherSessions() throws Exception {
+        InterviewSessionStore store = mock(InterviewSessionStore.class);
+        InterviewAnswerEvaluator evaluator = mock(InterviewAnswerEvaluator.class);
+        InterviewSessionService service = new InterviewSessionService(store, evaluator);
+        when(store.findById("session-1")).thenReturn(Optional.of(sessionWithAnswers(0)));
+        when(store.findById("session-2")).thenReturn(Optional.of(sessionWithAnswers("session-2", 0)));
+        when(store.update(any(InterviewSession.class), eq(0L))).thenReturn(true);
+        CountDownLatch evaluating = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        when(evaluator.evaluateWithContext(any(), any(), any(), any(), any()))
+                .thenReturn(assessment(null));
+        when(evaluator.evaluate(any(), any(), any(), eq(InterviewSkill.GENERAL)))
+                .thenAnswer(invocation -> {
+                    if ("第一份回答".equals(invocation.getArgument(2))) {
+                        evaluating.countDown();
+                        assertTrue(release.await(5, TimeUnit.SECONDS), "未释放第一份评价");
+                    }
+                    return assessment(null);
+                });
+        var executor = Executors.newSingleThreadExecutor();
+        try {
+            var first = executor.submit(() ->
+                    service.submitAnswer("session-1", 0, 0L, "第一份回答"));
+            assertTrue(evaluating.await(5, TimeUnit.SECONDS), "第一份评价未开始");
+
+            InterviewSessionConflictException conflict = assertThrows(
+                    InterviewSessionConflictException.class,
+                    () -> service.submitAnswer(" session-1 ", 0, 0L, "重复回答", "上下文"));
+            assertEquals("当前会话的回答正在处理中，请等待完成后重试", conflict.getMessage());
+            verify(evaluator, never()).evaluateWithContext(any(), any(), any(), any(), any());
+            InterviewSession other = service.submitAnswer("session-2", 0, 0L, "另一会话回答");
+            assertEquals("session-2", other.id());
+            assertEquals(1L, other.version());
+
+            release.countDown();
+            InterviewSession updated = first.get(5, TimeUnit.SECONDS);
+            when(store.findById("session-1")).thenReturn(Optional.of(updated));
+            assertEquals("回答请求已过期，请刷新后重试", assertThrows(
+                    InterviewSessionConflictException.class,
+                    () -> service.submitAnswer("session-1", 0, 0L, "迟到回答")).getMessage());
+            when(store.update(any(InterviewSession.class), eq(1L))).thenReturn(true);
+            assertEquals(2L, service.submitAnswer("session-1", 1, 1L, "下一题回答").version());
+            verify(evaluator, times(3)).evaluate(any(), any(), any(), eq(InterviewSkill.GENERAL));
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void allowsRetryAfterEvaluationOrPersistenceFails() {
+        InterviewSessionStore store = mock(InterviewSessionStore.class);
+        InterviewAnswerEvaluator evaluator = mock(InterviewAnswerEvaluator.class);
+        InterviewSessionService service = new InterviewSessionService(store, evaluator);
+        when(store.findById("session-1")).thenReturn(Optional.of(sessionWithAnswers(0)));
+        when(evaluator.evaluate(any(), any(), any(), eq(InterviewSkill.GENERAL)))
+                .thenThrow(new IllegalStateException("评价失败"))
+                .thenReturn(assessment(null));
+        when(store.update(any(InterviewSession.class), eq(0L)))
+                .thenThrow(new IllegalStateException("保存失败"))
+                .thenReturn(false)
+                .thenReturn(true);
+
+        assertEquals("评价失败", assertThrows(IllegalStateException.class,
+                () -> service.submitAnswer("session-1", 0, 0L, "回答")).getMessage());
+        assertEquals("保存失败", assertThrows(IllegalStateException.class,
+                () -> service.submitAnswer("session-1", 0, 0L, "回答")).getMessage());
+        assertEquals("面试会话已被并发更新，请刷新后重试", assertThrows(
+                InterviewSessionConflictException.class,
+                () -> service.submitAnswer("session-1", 0, 0L, "回答")).getMessage());
+        assertEquals(1L, service.submitAnswer("session-1", 0, 0L, "回答").version());
+    }
+
     private InterviewSession sessionWithAnswers(int answerCount) {
+        return sessionWithAnswers("session-1", answerCount);
+    }
+
+    private InterviewSession sessionWithAnswers(String sessionId, int answerCount) {
         LocalDateTime createdAt = LocalDateTime.of(2026, 7, 27, 10, 0);
         InterviewSession session = new InterviewSession(
-                "session-1",
+                sessionId,
                 "Java AI 应用开发工程师",
                 InterviewSessionMode.STANDARD,
                 profile(),

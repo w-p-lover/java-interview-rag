@@ -10,7 +10,9 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InterviewSessionService {
 
@@ -19,6 +21,8 @@ public class InterviewSessionService {
 
     private final InterviewSessionStore store;
     private final InterviewAnswerEvaluator answerEvaluator;
+    // 在调用模型前拦截本实例内同一会话的重叠提交，持久状态仍由版本条件保护。
+    private final Set<String> submittingSessions = ConcurrentHashMap.newKeySet();
 
     public InterviewSessionService(InterviewSessionStore store, InterviewAnswerEvaluator answerEvaluator) {
         this.store = Objects.requireNonNull(store, "面试会话存储不能为空");
@@ -185,6 +189,22 @@ public class InterviewSessionService {
                                          String conversationContext) {
         String normalizedAnswer = requireText(answer, ANSWER_MAX_LENGTH,
                 "回答不能为空", "回答不能超过 10000 个字符");
+        String normalizedSessionId = requireText(sessionId, 36,
+                "面试会话 ID 不能为空", "面试会话 ID 不能超过 36 个字符");
+        if (!submittingSessions.add(normalizedSessionId)) {
+            throw new InterviewSessionConflictException("当前会话的回答正在处理中，请等待完成后重试");
+        }
+        try {
+            return evaluateAndSaveAnswer(normalizedSessionId, questionIndex, expectedVersion,
+                    normalizedAnswer, conversationContext);
+        } finally {
+            submittingSessions.remove(normalizedSessionId);
+        }
+    }
+
+    private InterviewSession evaluateAndSaveAnswer(String sessionId, int questionIndex,
+                                                   long expectedVersion, String normalizedAnswer,
+                                                   String conversationContext) {
         InterviewSession existing = find(sessionId);
         if (questionIndex != existing.currentQuestionIndex() || expectedVersion != existing.version()) {
             throw new InterviewSessionConflictException("回答请求已过期，请刷新后重试");
