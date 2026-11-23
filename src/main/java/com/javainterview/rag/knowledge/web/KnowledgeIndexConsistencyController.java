@@ -1,5 +1,6 @@
 package com.javainterview.rag.knowledge.web;
 
+import com.javainterview.rag.knowledge.document.KnowledgeDocumentMutationConflictException;
 import com.javainterview.rag.knowledge.consistency.KnowledgeIndexConsistencyReport;
 import com.javainterview.rag.knowledge.consistency.KnowledgeIndexRepairResult;
 import com.javainterview.rag.knowledge.consistency.KnowledgeIndexConsistencyService;
@@ -41,6 +42,12 @@ public class KnowledgeIndexConsistencyController {
             description = "仅在人工确认后重建当前版本 Dense/Sparse 索引，并返回修复后的巡检结果")
     public KnowledgeIndexRepairResult repair(@RequestParam String source) {
         return service.repair(source);
+    }
+
+    @ExceptionHandler(KnowledgeDocumentMutationConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleMutationConflict(KnowledgeDocumentMutationConflictException exception) {
+        return Map.of("message", exception.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

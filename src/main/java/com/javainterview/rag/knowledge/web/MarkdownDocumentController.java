@@ -1,5 +1,6 @@
 package com.javainterview.rag.knowledge.web;
 
+import com.javainterview.rag.knowledge.document.KnowledgeDocumentMutationConflictException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import com.javainterview.rag.knowledge.document.KnowledgeDocumentSummary;
@@ -171,6 +172,12 @@ public class MarkdownDocumentController {
             fileIds.forEach(this::deleteFileWhenUnreferenced);
         }
         return new MarkdownDeleteResponse(source, deleted);
+    }
+
+    @ExceptionHandler(KnowledgeDocumentMutationConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleMutationConflict(KnowledgeDocumentMutationConflictException exception) {
+        return Map.of("message", exception.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

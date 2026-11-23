@@ -2,6 +2,9 @@ package com.javainterview.rag.knowledge.document;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public final class MarkdownContentImporter {
 
@@ -12,6 +15,8 @@ public final class MarkdownContentImporter {
     private final MarkdownChunkIndexer chunkIndexer;
     private final MarkdownIndexingStateStore indexingStateStore;
     private final int maxChunkTokens;
+    // 仅约束当前导入器实例；多实例部署仍需跨实例的来源互斥或代际清理协议。
+    private final Set<String> mutatingSources = ConcurrentHashMap.newKeySet();
 
     public MarkdownContentImporter(MarkdownImportRegistry registry, int maxChunkTokens) {
         this(registry, maxChunkTokens, MarkdownChunkIndexer.noOp());
@@ -71,6 +76,13 @@ public final class MarkdownContentImporter {
                                                 List<MarkdownSection> sections,
                                                 String attemptId,
                                                 String fileId) {
+        return mutateSource(document.source(),
+                () -> doImportDocument(document, sections, attemptId, fileId));
+    }
+
+    private MarkdownImportResult doImportDocument(MarkdownDocument document,
+                                                  List<MarkdownSection> sections,
+                                                  String attemptId, String fileId) {
         List<MarkdownChunk> chunks = sectionChunker.chunk(sections, maxChunkTokens);
         KnowledgeDocumentOutline outline = outlineBuilder.build(sections, chunks);
         if (!registry.register(document, outline, sections, fileId)) {
@@ -174,6 +186,10 @@ public final class MarkdownContentImporter {
     public MarkdownRebuildResult rollbackToVersion(String source, String version) {
         Objects.requireNonNull(source, "文档来源不能为空");
         Objects.requireNonNull(version, "文档版本不能为空");
+        return mutateSource(source, () -> doRollbackToVersion(source, version));
+    }
+
+    private MarkdownRebuildResult doRollbackToVersion(String source, String version) {
         List<KnowledgeDocumentSummary> versions = registry.findVersionsBySource(source);
         if (versions.isEmpty()) {
             throw new IllegalArgumentException("资料不存在");
@@ -254,6 +270,13 @@ public final class MarkdownContentImporter {
                                                    List<MarkdownSection> sections,
                                                    String attemptId,
                                                    String fileId) {
+        return mutateSource(document.source(),
+                () -> doRebuildDocument(document, sections, attemptId, fileId));
+    }
+
+    private MarkdownRebuildResult doRebuildDocument(MarkdownDocument document,
+                                                    List<MarkdownSection> sections,
+                                                    String attemptId, String fileId) {
         List<KnowledgeDocumentSummary> versions = registry.findVersionsBySource(document.source());
         boolean registered = versions.stream()
                 .anyMatch(version -> version.version().equals(document.version()));
@@ -308,7 +331,22 @@ public final class MarkdownContentImporter {
         if (!source.equals(source.strip())) {
             throw new IllegalArgumentException("文档来源不能包含首尾空白");
         }
-        chunkIndexer.deleteBySource(source);
-        return registry.unregisterBySource(source);
+        return mutateSource(source, () -> {
+            chunkIndexer.deleteBySource(source);
+            return registry.unregisterBySource(source);
+        });
+    }
+
+    private <T> T mutateSource(String source, Supplier<T> operation) {
+        // 保护范围包含登记、发布后的清理和失败补偿；不能在发布时提前释放。
+        if (!mutatingSources.add(source)) {
+            throw new KnowledgeDocumentMutationConflictException(
+                    "该来源的资料正在更新或清理，请等待当前操作结束后重试");
+        }
+        try {
+            return operation.get();
+        } finally {
+            mutatingSources.remove(source);
+        }
     }
 }
