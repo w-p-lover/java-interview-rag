@@ -19,6 +19,9 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
@@ -75,6 +78,9 @@ public class RagAnswerService {
     private final int contextTokenBudget;
     private final int responseTokenReserve;
     private final RagAnswerEvidenceValidator evidenceValidator = new RagAnswerEvidenceValidator();
+    // 只保留当前实例正在执行的精确请求；终态移除，不替代 Redis 的结果缓存。
+    private final ConcurrentHashMap<String, CompletableFuture<RagAnswerResult>> inFlightAnswers =
+            new ConcurrentHashMap<>();
 
     public RagAnswerService(MarkdownSimilaritySearchService searchService, ChatClient chatClient,
                             RagRetrievalLogStore logStore) {
@@ -214,12 +220,57 @@ public class RagAnswerService {
         if (question == null || question.isBlank()) {
             throw new IllegalArgumentException("检索问题不能为空");
         }
+        List<RagConversationTurn> boundedHistory = boundHistory(history);
+        String cacheKey = answerCacheKey(question, boundedHistory);
+        CompletableFuture<RagAnswerResult> flight = new CompletableFuture<>();
+        CompletableFuture<RagAnswerResult> existing = inFlightAnswers.putIfAbsent(cacheKey, flight);
+        if (existing != null) {
+            return awaitAnswer(existing);
+        }
+        try {
+            RagAnswerResult result = answerOnce(question, boundedHistory, cacheKey);
+            inFlightAnswers.remove(cacheKey, flight);
+            flight.complete(result);
+            return result;
+        } catch (RuntimeException | Error exception) {
+            inFlightAnswers.remove(cacheKey, flight);
+            flight.completeExceptionally(exception);
+            throw exception;
+        } finally {
+            inFlightAnswers.remove(cacheKey, flight);
+        }
+    }
+
+    private RagAnswerResult awaitAnswer(CompletableFuture<RagAnswerResult> flight) {
+        try {
+            return flight.get(answerTimeout.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException exception) {
+            return waitingTimeoutResult();
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("等待共享回答被中断", exception);
+        } catch (ExecutionException exception) {
+            Throwable cause = exception.getCause();
+            if (cause instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            if (cause instanceof Error error) {
+                throw error;
+            }
+            throw new IllegalStateException("共享回答生成失败", cause);
+        }
+    }
+
+    private RagAnswerResult waitingTimeoutResult() {
+        return new RagAnswerResult("等待相同问题的回答超时，请稍后重试。", false, List.of());
+    }
+
+    private RagAnswerResult answerOnce(String question, List<RagConversationTurn> boundedHistory,
+                                      String cacheKey) {
         long startedAt = System.nanoTime();
         List<MarkdownSearchResult> sources = List.of();
         RetrievalOutcome retrieval = new RetrievalOutcome(List.of(), "DENSE_ONLY", false, null);
         try {
-            List<RagConversationTurn> boundedHistory = boundHistory(history);
-            String cacheKey = answerCacheKey(question, boundedHistory);
             Optional<RagAnswerResult> cached = readCache(cacheKey);
             if (cached.isPresent()) {
                 RagAnswerResult cachedResult = cached.get();
@@ -335,9 +386,45 @@ public class RagAnswerService {
             throw new IllegalArgumentException("检索问题不能为空");
         }
         return Flux.defer(() -> {
-            long startedAt = System.nanoTime();
             List<RagConversationTurn> boundedHistory = boundHistory(history);
             String cacheKey = answerCacheKey(question, boundedHistory);
+            CompletableFuture<RagAnswerResult> flight = new CompletableFuture<>();
+            CompletableFuture<RagAnswerResult> existing = inFlightAnswers.putIfAbsent(cacheKey, flight);
+            if (existing != null) {
+                // 等待连接只接收最终结果，取消它不能取消首个连接的生成。
+                return Mono.fromFuture(existing, true)
+                        .timeout(answerTimeout)
+                        .onErrorResume(TimeoutException.class,
+                                exception -> Mono.just(waitingTimeoutResult()))
+                        .map(RagAnswerStreamEvent::complete).flux();
+            }
+            return streamAnswerOnce(question, boundedHistory, cacheKey)
+                    .doOnNext(event -> {
+                        if ("complete".equals(event.type())) {
+                            inFlightAnswers.remove(cacheKey, flight);
+                            flight.complete(new RagAnswerResult(event.content(), event.grounded(),
+                                    event.sources(), event.claimEvidence(), event.retrievalStrategy(),
+                                    event.degraded(), event.degradationReason()));
+                        }
+                    })
+                    .doOnError(exception -> {
+                        inFlightAnswers.remove(cacheKey, flight);
+                        flight.completeExceptionally(exception);
+                    })
+                    .doFinally(signal -> {
+                        // 发起连接取消或无终态退出时唤醒等待者，不能永久占用同一个键。
+                        inFlightAnswers.remove(cacheKey, flight);
+                        flight.completeExceptionally(new IllegalStateException(
+                                "共享回答未完成或已取消，请重试"));
+                    });
+        });
+    }
+
+    private Flux<RagAnswerStreamEvent> streamAnswerOnce(String question,
+                                                       List<RagConversationTurn> boundedHistory,
+                                                       String cacheKey) {
+        return Flux.defer(() -> {
+            long startedAt = System.nanoTime();
             Optional<RagAnswerResult> cached = readCache(cacheKey);
             if (cached.isPresent()) {
                 RagAnswerResult cachedResult = cached.get();
