@@ -84,7 +84,7 @@ class RagAnswerServiceTest {
                 "java/performance.md", "version-2", 0,
                 List.of("Java", "集合", "HashMap 性能"), 0.85);
         when(searchService.search("HashMap 底层结构", 5, 0.60)).thenReturn(List.of(source, secondSource));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("HashMap 使用数组、链表和红黑树 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("HashMap 使用数组、链表和红黑树 [资料 1]。"));
         clearInvocations(chatClient);
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
@@ -108,7 +108,7 @@ class RagAnswerServiceTest {
         var logCaptor = org.mockito.ArgumentCaptor.forClass(RagRetrievalLog.class);
         verify(logStore).record(logCaptor.capture());
         assertEquals(RagRetrievalLogStatus.ANSWERED, logCaptor.getValue().status());
-        assertEquals("rag-answer-v8", logCaptor.getValue().promptVersion());
+        assertEquals("rag-answer-v9", logCaptor.getValue().promptVersion());
         assertEquals(2, logCaptor.getValue().sources().size());
         assertEquals("java/collections.pdf", logCaptor.getValue().sources().get(0).source());
         assertEquals(3, logCaptor.getValue().sources().get(0).pageNumber());
@@ -149,7 +149,7 @@ class RagAnswerServiceTest {
                 List.of("Java", "集合"), 0.55);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(seed));
         when(contextExpander.expand(List.of(seed))).thenReturn(List.of(seed, neighbor));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("基于资料回答 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("基于资料回答 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(searchService, contextExpander, chatClient, logStore);
 
         RagAnswerResult result = service.answer("HashMap");
@@ -168,7 +168,7 @@ class RagAnswerServiceTest {
                 "java/concurrent.md", "version-2", 1,
                 List.of("Java", "并发", "ConcurrentHashMap"), 0.88);
         when(searchService.search("ConcurrentHashMap 能否存 null", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("  ");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("  "));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         RagAnswerResult result = service.answer("ConcurrentHashMap 能否存 null");
@@ -190,7 +190,7 @@ class RagAnswerServiceTest {
                 "HashMap 会树化，使用数组、链表和红黑树。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合", "HashMap"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("HashMap 会树化 [资料 2]。");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("HashMap 会树化 [资料 2]。"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         RagAnswerResult result = service.answer("HashMap");
@@ -212,8 +212,8 @@ class RagAnswerServiceTest {
                 "HashMap 会树化，使用数组、链表和红黑树。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合", "HashMap"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("HashMap 会树化 [资料 1]。并发写入也绝对安全。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 会树化 [资料 1]。并发写入也绝对安全。"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         RagAnswerResult result = service.answer("HashMap");
@@ -263,7 +263,7 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组和链表。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("Redis", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("Redis 支持持久化 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("Redis 支持持久化 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         RagAnswerResult result = service.answer("Redis");
@@ -283,8 +283,8 @@ class RagAnswerServiceTest {
                 "普通 HashMap 不提供并发安全。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap 并发", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("普通 HashMap 提供并发安全 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("普通 HashMap 提供并发安全 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         RagAnswerResult result = service.answer("HashMap 并发");
@@ -304,7 +304,7 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组、链表和红黑树。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合", "HashMap"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenThrow(new IllegalStateException("模型不可用"));
+        when(chatClient.prompt(anyString()).stream().content()).thenThrow(new IllegalStateException("模型不可用"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         assertEquals("模型不可用",
@@ -331,8 +331,8 @@ class RagAnswerServiceTest {
                         "treeifyBin", 5, 1, 1,
                         List.of(new MarkdownHybridSearchService.MarkdownHybridSearchHit(
                                 source, 1, 1, 0.91, 2.0, 0.03)), 2));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("treeifyBin 在冲突链达到阈值后参与树化 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("treeifyBin 在冲突链达到阈值后参与树化 [资料 1]。"));
         clearInvocations(chatClient);
         RagAnswerService service = new RagAnswerService(denseSearchService, hybridSearchService,
                 null, chatClient, logStore);
@@ -362,8 +362,8 @@ class RagAnswerServiceTest {
                                 source, null, 1, null, 2.4, 0.016)), 3,
                         MarkdownHybridSearchService.RetrievalStrategy.SPARSE_ONLY,
                         true, "IllegalStateException"));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("HashMap 使用数组、链表和红黑树 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 使用数组、链表和红黑树 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(denseSearchService, hybridSearchService,
                 null, chatClient, logStore);
 
@@ -414,8 +414,8 @@ class RagAnswerServiceTest {
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap 底层结构；追问：它为什么会树化", 5, 0.60))
                 .thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("HashMap 会树化 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 会树化 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
 
         RagAnswerResult result = service.answer("它为什么会树化",
@@ -433,8 +433,8 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("HashMap 使用数组 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(searchService, chatClient, logStore);
         String longAnswer = "回答".repeat(2_000);
 
@@ -470,8 +470,8 @@ class RagAnswerServiceTest {
         ChatClient baselineChat = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         RagRetrievalLogStore baselineLog = mock(RagRetrievalLogStore.class);
         when(baselineSearch.search(question, 5, 0.60)).thenReturn(List.of(first, second));
-        when(baselineChat.prompt(anyString()).call().content())
-                .thenReturn("HashMap 使用数组 [资料 1]。");
+        when(baselineChat.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"));
         clearInvocations(baselineChat);
         new RagAnswerService(baselineSearch, baselineChat, baselineLog).answer(question);
         ArgumentCaptor<String> baselinePrompt = ArgumentCaptor.forClass(String.class);
@@ -482,8 +482,8 @@ class RagAnswerServiceTest {
         ChatClient chatClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         RagRetrievalLogStore logStore = mock(RagRetrievalLogStore.class);
         when(searchService.search(question, 5, 0.60)).thenReturn(List.of(first, second, third));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("HashMap 使用数组 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"));
         when(chatClient.prompt(anyString()).stream().content())
                 .thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"));
         clearInvocations(chatClient);
@@ -544,9 +544,9 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenAnswer(invocation -> {
+        when(chatClient.prompt(anyString()).stream().content()).thenAnswer(invocation -> {
             Thread.sleep(200);
-            return "HashMap 使用数组 [资料 1]。";
+            return Flux.just("HashMap 使用数组 [资料 1]。");
         });
         RagAnswerService service = new RagAnswerService(searchService, null, null,
                 chatClient, logStore, Duration.ofMillis(20));
@@ -599,7 +599,7 @@ class RagAnswerServiceTest {
         var entered = new java.util.concurrent.CountDownLatch(1);
         var interrupted = new java.util.concurrent.CountDownLatch(1);
         var release = new java.util.concurrent.CountDownLatch(1);
-        when(chatClient.prompt(anyString()).call().content()).thenAnswer(invocation -> {
+        when(chatClient.prompt(anyString()).stream().content()).thenAnswer(invocation -> {
             entered.countDown();
             try {
                 release.await();
@@ -607,7 +607,7 @@ class RagAnswerServiceTest {
                 interrupted.countDown();
                 release.await();
             }
-            return "HashMap 使用数组 [资料 1]。";
+            return Flux.just("HashMap 使用数组 [资料 1]。");
         });
         var executor = java.util.concurrent.Executors.newSingleThreadExecutor();
         try {
@@ -651,6 +651,8 @@ class RagAnswerServiceTest {
         assertTrue(events.stream().anyMatch(event -> event.type().equals("delta")));
         assertTrue(cancelled.await(1, java.util.concurrent.TimeUnit.SECONDS));
         assertTrue(events.get(events.size() - 1).content().contains("生成超时"));
+        assertTrue(events.get(events.size() - 1).grounded());
+        assertTrue(events.get(events.size() - 1).content().contains("HashMap 使用数组"));
     }
 
     @Test
@@ -723,7 +725,7 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("HashMap 使用数组 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"));
         RagAnswerCache cache = new RagAnswerCache() {
             @Override
             public Optional<RagAnswerResult> get(String key) {
@@ -756,8 +758,8 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content())
-                .thenReturn("HashMap 使用数组 [资料 1]。", "HashMap 使用数组 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content())
+                .thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"), Flux.just("HashMap 使用数组 [资料 1]。"));
         java.util.Map<String, RagAnswerResult> values = new java.util.HashMap<>();
         RagAnswerCache cache = new RagAnswerCache() {
             @Override
@@ -812,7 +814,7 @@ class RagAnswerServiceTest {
                 "HashMap 使用数组。", "java/collections.md", "version-1", 0,
                 List.of("Java", "集合"), 0.91);
         when(searchService.search("HashMap", 5, 0.60)).thenReturn(List.of(source));
-        when(chatClient.prompt(anyString()).call().content()).thenReturn("HashMap 使用数组 [资料 1]。");
+        when(chatClient.prompt(anyString()).stream().content()).thenReturn(Flux.just("HashMap 使用数组 [资料 1]。"));
         RagAnswerService service = new RagAnswerService(searchService, null, null,
                 chatClient, logStore, Duration.ofSeconds(1), Runnable::run, 1,
                 cache, "test-index", () -> "version-1", observer);

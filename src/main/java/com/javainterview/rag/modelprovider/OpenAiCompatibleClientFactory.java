@@ -13,12 +13,13 @@ import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.web.client.RestClient;
 
-public class OpenAiCompatibleModelProviderClientFactory implements ModelProviderClientFactory {
+/** 创建 OpenAI 兼容协议的 Chat/Embedding 客户端，不负责 Provider 配置管理或路由。 */
+public class OpenAiCompatibleClientFactory implements ModelProviderClientFactory {
     private final RestClient.Builder chatRestClientBuilder;
     private final RestClient.Builder embeddingRestClientBuilder;
     private final RetryTemplate embeddingRetryTemplate;
 
-    public OpenAiCompatibleModelProviderClientFactory(
+    public OpenAiCompatibleClientFactory(
             RestClient.Builder chatRestClientBuilder,
             RestClient.Builder embeddingRestClientBuilder,
             RetryTemplate embeddingRetryTemplate) {

@@ -113,7 +113,7 @@ QdrantVectorStore.doAdd(List<Document>)
 
 所以当前这条批量路径以 Chunk 正文作为向量文本，标题路径存在 payload 中，不能自动当作已拼进模型输入。查询路径则由 Qdrant 适配器对 query 字符串做 Embedding，再发送向量、过滤条件、limit 与 score threshold。
 
-[OpenAiCompatibleModelProviderClientFactory](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/modelprovider/OpenAiCompatibleModelProviderClientFactory.java:46) 确实给内部 OpenAI 客户端设置 `MetadataMode.EMBED`。但当前批量格式化先发生在外层 Routing 模型，不能仅凭内部客户端选项推断标题必然进入这条写入请求。直接调用单文档 `embed(Document)` 是不同入口，不能把两个入口混为一谈。这是静态调用契约结论；本轮没有抓取部署请求体，不能外推其他版本或自定义 VectorStore。
+[OpenAiCompatibleClientFactory](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/modelprovider/OpenAiCompatibleClientFactory.java:46) 确实给内部 OpenAI 客户端设置 `MetadataMode.EMBED`。但当前批量格式化先发生在外层 Routing 模型，不能仅凭内部客户端选项推断标题必然进入这条写入请求。直接调用单文档 `embed(Document)` 是不同入口，不能把两个入口混为一谈。这是静态调用契约结论；本轮没有抓取部署请求体，不能外推其他版本或自定义 VectorStore。
 
 ### 3. `search`：先限定可见范围，再取回应用候选
 

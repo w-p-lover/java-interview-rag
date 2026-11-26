@@ -2,6 +2,8 @@
 
 > 2026-10-23，建议90分钟，对应导航第17项。接续[RAG08：来源、引用与claim支持](RAG-08-来源引用与claim支持的边界.md)。默认离线阅读、片段手推和画时序图，不启动服务、不调用模型、不提交正式会话。可以分次学习，课程发布不等于本人已完成。
 
+2026-11-26代码接续：同步入口也通过模型流累积正文；同步/SSE把回答预留传为maxTokens，超时仅保留完整且通过原证据校验的句子，并保留超时提示与TIMEOUT日志，不缓存部分结果。下面有关生成和超时的段落已同步；旧课程日期的运行边界仍属于当时记录。
+
 ## 先从哪里开始
 
 本课目标：能解释“来源已返回、文字已出现、收到complete、HTTP连接结束、模型工作真正停止”各是什么事实，沿当前源码定位超时与取消发生在哪一层。
@@ -57,12 +59,12 @@ Semaphore限制同时进入生成的请求，超额时tryAcquire立即失败；�
 
 ## 四个主要源码入口
 
-基线：`40753951282abc33e6196e75d23aede95510b7c0`。本轮相关源码无新增提交/暂存/工作区差异，只有既有无关Controller修改，未展开或触碰。
+原课程基线：`40753951282abc33e6196e75d23aede95510b7c0`。2026-11-26按当前源码接续；精确请求合并入口调用streamAnswerOnce，方法位置已变化，以方法名检索为准。
 
 | 方法 | 输入 → 输出 | 主要职责 |
 | --- | --- | --- |
 | [RagAnswerService.streamAnswer](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/rag/RagAnswerService.java:333) | 问题、历史 → Flux<RagAnswerStreamEvent> | 检索和输入准备、句子缓冲、终态验证、生成截止与取消日志 |
-| [RagAnswerService.callWithTimeout](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/rag/RagAnswerService.java:289) | 完整prompt → 回答字符串，或异常 | 同步生成的Future、等待、取消和并发名额释放 |
+| [RagAnswerService.callWithTimeout](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/rag/RagAnswerService.java) | 完整prompt → GenerationResult(content,timedOut)，或异常 | 同步读取模型流、Future等待、取消和并发名额释放 |
 | [RagAnswerController.stream](D:/IdeaProjects/java-interview-rag/src/main/java/com/javainterview/rag/knowledge/web/RagAnswerController.java:42) | JSON请求 → Flux<ServerSentEvent<...>> | POST SSE边界，将业务event.type映射为事件名 |
 | [streamKnowledgeQuestion](D:/IdeaProjects/java-interview-rag/frontend/src/api/knowledge.ts:446) | 问题、回调、历史、AbortSignal → Promise<void> | fetch、HTTP错误、UTF-8解码、拆帧并调用onEvent |
 
@@ -85,11 +87,11 @@ Semaphore限制同时进入生成的请求，超额时tryAcquire立即失败；�
 
 | 对象 | 内容/变化 | 作用 |
 | --- | --- | --- |
-| answer StringBuilder | doOnNext追加所有收到的原始content chunk | 正常生成结束后对完整原回答重新验证 |
+| answer StringBuffer | doOnNext追加所有收到的原始content chunk | 正常终态重验完整原回答，超时时快照检查完整句 |
 | pending AtomicReference<String> | 拼接尚未消费的句子与引用片段 | 避免切片把引用拆开后过早判缺引用 |
 | streamBlocked AtomicBoolean | 一旦某个可判断段存在claim且校验失败，置true | 停止继续输出delta；不在这里取消上游生成 |
 
-AtomicReference和AtomicBoolean表达可更新状态，不意味着本课已证明整条流任意并行都安全；StringBuilder也不是因此变为线程安全。本链中没有主动parallel/publishOn等并发分流，实际调度边界不能靠名字猜。
+AtomicReference和AtomicBoolean表达可更新状态，不意味着整条流任意并行都安全。StringBuffer只保证正文追加与超时快照的同步；本链没有主动parallel/publishOn等并发分流，实际调度边界不能靠名字猜。
 
 ### 手推三片引用：什么时候发delta
 
@@ -126,9 +128,9 @@ chunk3 = 工作线程需要协作退出。
 
 这些是代码默认及局部语义，不是当前运行参数或本轮计时。同步API封装另有Axios 60_000ms等待设置；本页面主链使用fetch流式及75秒计时，不能混为一个相同的timeout。
 
-流式timeout放在内容/终态链上，捕获TimeoutException后返回超时complete、grounded=false、保留finalSources、claimEvidence为空；此前显示过的delta并不转成该出口的支持证明。其他运行异常一般走错误信号和FAILED日志，不自动变成complete；连接已开始后也不能保证异常仍能被包装成普通JSON错误响应。
+流式timeout放在内容/终态链上，捕获TimeoutException后通过timeoutAnswer重验完整句：只返回SUPPORTED句子并附超时提示，有可靠内容时grounded=true；没有则grounded=false、保留来源。未结束句、未补齐引用和冲突句不会提升为答案，日志仍是TIMEOUT/SERVER_TIMEOUT，部分结果不写缓存。其他运行异常一般走错误信号和FAILED日志，不自动变成complete；连接已开始后也不能保证异常仍能被包装成普通JSON错误响应。
 
-同步callWithTimeout先tryAcquire，再构造FutureTask，交Executor执行。Executor拒绝会归还名额并转繁忙；get超时则cancel(true)并抛专用超时异常，外层answer转成超时结果。等待线程被中断时也cancel，并恢复Thread.currentThread().interrupt()后抛异常，避免吞掉调用线程的中断状态。ExecutionException会尽量还原RuntimeException原因。
+同步callWithTimeout先tryAcquire，再构造FutureTask，交Executor执行；Worker通过modelStream读取片段并累积。Executor拒绝会归还名额并转繁忙；get超时则cancel(true)，返回正文快照及timedOut标记，外层answer复用timeoutAnswer收口。等待线程被中断时也cancel，并恢复Thread.currentThread().interrupt()后抛异常，避免吞掉调用线程的中断状态。ExecutionException会尽量还原RuntimeException原因。
 
 同步名额放在覆写的FutureTask.run的finally里释放，目的是让实际run退出再归还；get超时本身不直接释放名额。对于已经开始、又不响应中断的外部调用，可能先返回超时而名额继续占用。取消发生在尚未run时，仍由执行器后续执行该FutureTask包装的run负责finally；本轮没有测试执行器关闭等特殊生命周期。
 
@@ -192,7 +194,7 @@ sequenceDiagram
 
 ## 失败推演与取舍
 
-1. 只有一个带引用的支持句，之后迟迟无下一句：pending可能一直等待，正常整流结束才通过complete出现；若先超时，则走超时提示。等待避免引用被拆开的误拒，代价是较慢的首段展示。
+1. 只有一个带引用的支持句，之后迟迟无下一句：pending可能一直等待，正常整流结束才通过complete出现；若先超时，完整且通过验证的句子可连同超时提示保留。引用未结束则只保留来源。等待避免引用被拆开的误拒，代价是较慢的首段展示。
 2. 先有支持delta，后有不支持句：阻止后续delta，继续累积原文；正常结束可挑支持部分形成complete，页面以终态替换增量。不能把阻断展示当终止模型。
 3. 模型持续输出但始终未完整结束：截止不会因每次出字重新获得完整60秒；生成超时出口仍保留来源。此前检索花了多少时间需单独看，不把60秒当端到端SLA。
 4. 用户点cancel或页面75秒abort：前端保留result并显示取消/超时错误；服务器若收到取消信号记录CANCELLED并释放流名额。取消传播与Provider停工需要实际运行证据，本轮没有做端到端证明。

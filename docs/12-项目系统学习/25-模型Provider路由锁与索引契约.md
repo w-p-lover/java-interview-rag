@@ -46,7 +46,7 @@ Chat输入Prompt，输出文本/工具调用等；Embedding把文本映射为长
 
 [storage装配](../../src/main/java/com/javainterview/rag/modelprovider/ModelProviderConfiguration.java#L75)把RoutingChatModel/RoutingEmbeddingModel标为@Primary。依赖ChatModel/EmbeddingModel的Bean通常得到这两个稳定代理对象，再由Registry根据快照默认ID选择具体客户端；不是每次切换都重新创建整个Spring容器，也不是环境变量在每个请求中重新读一遍。
 
-Registry构造时从Store加载；仅Store的Provider列表为空时才以LegacyProviderSeed初始化，已有数据库配置不会因为改了旧环境值就被这里强制覆盖。客户端由[Factory](../../src/main/java/com/javainterview/rag/modelprovider/OpenAiCompatibleModelProviderClientFactory.java#L31)惰性创建，配置OpenAI兼容API、模型选项、密钥/客户端与重试组件。兼容API形状不代表所有端点都有同样的工具、流式或Embedding行为。
+Registry构造时从Store加载；仅Store的Provider列表为空时才以LegacyProviderSeed初始化，已有数据库配置不会因为改了旧环境值就被这里强制覆盖。客户端由[Factory](../../src/main/java/com/javainterview/rag/modelprovider/OpenAiCompatibleClientFactory.java#L31)惰性创建，配置OpenAI兼容API、模型选项、密钥/客户端与重试组件。兼容API形状不代表所有端点都有同样的工具、流式或Embedding行为。
 
 ### 读写锁与version条件不是一回事
 

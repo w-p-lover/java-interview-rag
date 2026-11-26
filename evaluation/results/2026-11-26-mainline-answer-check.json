@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-26",
+  "scope": "真实 Chat + 当前 RagAnswerService；检索为固定课程片段替身，不含 Qdrant/MySQL/Redis/HTTP 验收",
+  "model": "qwen3.8-max-0902",
+  "maxChatCalls": 2,
+  "embeddingCalls": 0,
+  "retries": 0,
+  "samples": [
+    {
+      "transport": "SSE",
+      "sourcesFirst": true,
+      "deltaCount": 0,
+      "elapsedMillis": 60416,
+      "grounded": false,
+      "sourceCount": 1,
+      "claimCount": 0,
+      "supportedClaims": 0,
+      "status": "TIMEOUT",
+      "promptVersion": "rag-answer-v9",
+      "caseId": "JRAG-008-process-orchestration",
+      "course": "interview-guide/project/java-python-process-orchestration-defense.md",
+      "fixtureSha256": "ebf02e55013651bb4821dd70583691f831540d41433c096a40df41d1e5c61888"
+    }
+  ],
+  "actualChatCalls": 1,
+  "generationTimeoutMillis": 60000,
+  "contextTokenBudget": 6000,
+  "maxOutputTokens": 1200,
+  "passed": false,
+  "failureDecision": "首个样本TIMEOUT且无可用正文，停止第二题；JRAG-008保持未关闭"
+}

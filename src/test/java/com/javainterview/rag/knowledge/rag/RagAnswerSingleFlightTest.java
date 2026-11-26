@@ -52,7 +52,7 @@ class RagAnswerSingleFlightTest {
             assertTrue(resume.await(5, TimeUnit.SECONDS));
             return List.of(source);
         });
-        when(chat.prompt(anyString()).call().content()).thenReturn(ANSWER);
+        when(chat.prompt(anyString()).stream().content()).thenReturn(Flux.just(ANSWER));
         clearInvocations(chat);
         var executor = Executors.newSingleThreadExecutor();
         var owner = executor.submit(() -> service.answer(QUESTION));
@@ -215,7 +215,7 @@ class RagAnswerSingleFlightTest {
             assertSame(failure, assertThrows(java.util.concurrent.ExecutionException.class,
                     () -> waiter.get(5, TimeUnit.SECONDS)).getCause());
             doReturn(List.of(source)).when(search).search(QUESTION, 5, 0.60);
-            when(chat.prompt(anyString()).call().content()).thenReturn(ANSWER);
+            when(chat.prompt(anyString()).stream().content()).thenReturn(Flux.just(ANSWER));
             assertTrue(service.answer(QUESTION).grounded());
             verify(search, times(2)).search(QUESTION, 5, 0.60);
         } finally {
@@ -235,7 +235,7 @@ class RagAnswerSingleFlightTest {
             assertTrue(resume.await(5, TimeUnit.SECONDS));
             return List.of(source);
         });
-        when(chat.prompt(anyString()).call().content()).thenReturn(ANSWER);
+        when(chat.prompt(anyString()).stream().content()).thenReturn(Flux.just(ANSWER));
         var executor = Executors.newSingleThreadExecutor();
         var owner = executor.submit(() -> service.answer(QUESTION));
         try {
@@ -260,7 +260,7 @@ class RagAnswerSingleFlightTest {
         var service = service();
         when(cache.get(anyString())).thenThrow(new IllegalStateException("Redis不可用"));
         doThrow(new IllegalStateException("Redis不可用")).when(cache).put(anyString(), any());
-        when(chat.prompt(anyString()).call().content()).thenReturn(ANSWER);
+        when(chat.prompt(anyString()).stream().content()).thenReturn(Flux.just(ANSWER));
         assertTrue(service.answer(QUESTION).grounded());
         assertTrue(service.answer(QUESTION).grounded());
         verify(search, times(2)).search(QUESTION, 5, 0.60);

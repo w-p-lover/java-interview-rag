@@ -9,6 +9,7 @@ import com.javainterview.rag.knowledge.vector.MarkdownHybridSearchService;
 import com.javainterview.rag.knowledge.vector.MarkdownSimilaritySearchService;
 import com.javainterview.rag.knowledge.vector.KnowledgeRetrievalUnavailableException;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -44,7 +45,7 @@ public class RagAnswerService {
     private static final int DEFAULT_CONTEXT_TOKEN_BUDGET = 6000;
     private static final int DEFAULT_RESPONSE_TOKEN_RESERVE = 1200;
     private static final double ANSWER_SIMILARITY_THRESHOLD = 0.60;
-    private static final String PROMPT_VERSION = "rag-answer-v8";
+    private static final String PROMPT_VERSION = "rag-answer-v9";
     private static final String INSUFFICIENT_ANSWER = "知识库中没有足够可靠的资料回答这个问题。";
     private static final String TIMEOUT_ANSWER = "知识库回答生成超时。已保留命中资料，可先阅读下方来源继续学习。";
     private static final String RETRIEVAL_UNAVAILABLE_ANSWER = "知识检索暂时不可用，请稍后重试。";
@@ -290,7 +291,11 @@ public class RagAnswerService {
                         toAnswerResult(INSUFFICIENT_ANSWER, false, List.of(), List.of(), retrieval), startedAt);
             }
 
-            String answer = callWithTimeout(promptContext.prompt());
+            GenerationResult generation = callWithTimeout(promptContext.prompt());
+            if (generation.timedOut()) {
+                return timeoutAnswer(question, generation.content(), sources, retrieval, startedAt);
+            }
+            String answer = generation.content();
             if (answer == null || answer.isBlank() || INSUFFICIENT_ANSWER.equals(answer.strip())) {
                 return recordAndReturn(question, sources,
                         toAnswerResult(INSUFFICIENT_ANSWER, false, sources, List.of(), retrieval), startedAt);
@@ -317,13 +322,6 @@ public class RagAnswerService {
                         false, startedAt, exception.getClass().getSimpleName());
                 return unavailableResult;
             }
-            if (exception instanceof RagAnswerTimeoutException) {
-                RagAnswerResult timeoutResult = toAnswerResult(
-                        TIMEOUT_ANSWER, false, sources, List.of(), retrieval);
-                record(question, sources, RagRetrievalLogStatus.TIMEOUT,
-                        false, startedAt, "SERVER_TIMEOUT");
-                return timeoutResult;
-            }
             if (exception instanceof RagAnswerOverloadedException) {
                 RagAnswerResult overloadedResult = toAnswerResult(
                         OVERLOADED_ANSWER, false, sources, List.of(), retrieval);
@@ -337,12 +335,14 @@ public class RagAnswerService {
         }
     }
 
-    private String callWithTimeout(String prompt) {
+    private GenerationResult callWithTimeout(String prompt) {
         if (!answerBulkhead.tryAcquire()) {
             throw new RagAnswerOverloadedException();
         }
-        FutureTask<String> future = new FutureTask<>(
-                () -> chatClient.prompt(prompt).call().content()) {
+        StringBuffer generated = new StringBuffer();
+        FutureTask<String> future = new FutureTask<>(() -> modelStream(prompt)
+                .doOnNext(generated::append)
+                .then(Mono.fromSupplier(generated::toString)).block()) {
             @Override
             public void run() {
                 try {
@@ -360,10 +360,11 @@ public class RagAnswerService {
             throw new RagAnswerOverloadedException();
         }
         try {
-            return future.get(answerTimeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
+            return new GenerationResult(
+                    future.get(answerTimeout.toMillis(), TimeUnit.MILLISECONDS), false);
         } catch (TimeoutException exception) {
             future.cancel(true);
-            throw new RagAnswerTimeoutException();
+            return new GenerationResult(generated.toString(), true);
         } catch (InterruptedException exception) {
             future.cancel(true);
             Thread.currentThread().interrupt();
@@ -375,6 +376,15 @@ public class RagAnswerService {
             }
             throw new IllegalStateException("回答生成失败", cause);
         }
+    }
+
+    private Flux<String> modelStream(String prompt) {
+        var request = chatClient.prompt(prompt);
+        request.options(ChatOptions.builder().maxTokens(responseTokenReserve).build());
+        return request.stream().content();
+    }
+
+    private record GenerationResult(String content, boolean timedOut) {
     }
 
     public Flux<RagAnswerStreamEvent> streamAnswer(String question) {
@@ -464,13 +474,13 @@ public class RagAnswerService {
                 return Flux.just(RagAnswerStreamEvent.complete(result));
             }
 
-            StringBuilder answer = new StringBuilder();
+            StringBuffer answer = new StringBuffer();
             List<MarkdownSearchResult> finalSources = sources;
             AtomicReference<String> pending = new AtomicReference<>("");
             AtomicBoolean streamBlocked = new AtomicBoolean();
             long generationDeadline = System.nanoTime() + answerTimeout.toNanos();
             try {
-                return chatClient.prompt(promptContext.prompt()).stream().content()
+                return modelStream(promptContext.prompt())
                     .doOnNext(answer::append)
                     .<RagAnswerStreamEvent>handle((chunk, sink) -> {
                         if (streamBlocked.get()) {
@@ -540,11 +550,8 @@ public class RagAnswerService {
                     .timeout(Mono.delay(answerTimeout), ignored -> Mono.delay(Duration.ofNanos(
                             Math.max(0, generationDeadline - System.nanoTime()))))
                     .onErrorResume(TimeoutException.class, exception -> {
-                        RagAnswerResult timeoutResult = toAnswerResult(
-                                TIMEOUT_ANSWER, false, finalSources, List.of(), retrieval);
-                        record(question, finalSources, RagRetrievalLogStatus.TIMEOUT,
-                                false, startedAt, "SERVER_TIMEOUT");
-                        return Flux.just(RagAnswerStreamEvent.complete(timeoutResult));
+                        return Flux.just(RagAnswerStreamEvent.complete(timeoutAnswer(
+                                question, answer.toString(), finalSources, retrieval, startedAt)));
                     })
                     .startWith(new RagAnswerStreamEvent("sources", "", false, finalSources,
                             List.of(), retrieval.strategy(), retrieval.degraded(), retrieval.degradationReason()))
@@ -606,6 +613,34 @@ public class RagAnswerService {
         }
         return toAnswerResult(String.join("\n", supportedClaims), true, sources,
                 evidence.claims(), retrieval);
+    }
+
+    private RagAnswerResult timeoutAnswer(String question, String generated,
+                                           List<MarkdownSearchResult> sources,
+                                           RetrievalOutcome retrieval, long startedAt) {
+        // 未结束的句子或被截断的引用不能在超时时提升为可靠结论。
+        StringBuilder completeClaims = new StringBuilder();
+        var matcher = RagAnswerCitationValidator.CLAIM.matcher(generated);
+        while (matcher.find()) {
+            String claim = matcher.group();
+            if (claim.matches("(?s).*[。！？!?；;](?:[ \\t]*\\[资料\\s*\\d+])*$")
+                    && !generated.substring(matcher.end()).stripLeading().startsWith("[")) {
+                completeClaims.append(claim).append('\n');
+            }
+        }
+        RagAnswerEvidenceValidation evidence = evidenceValidator.validate(completeClaims.toString(), sources);
+        List<RagAnswerClaimEvidence> supported = evidence.claims().stream()
+                .filter(claim -> claim.status() == RagAnswerClaimEvidenceStatus.SUPPORTED)
+                .toList();
+        RagAnswerResult result = supported.isEmpty()
+                ? toAnswerResult(TIMEOUT_ANSWER, false, sources, List.of(), retrieval)
+                : toAnswerResult(supported.stream().map(RagAnswerClaimEvidence::claim)
+                        .collect(Collectors.joining("\n"))
+                        + "\n\n回答生成超时，仅保留以上已核验内容；其余内容未完成，可先阅读下方来源。",
+                        true, sources, supported, retrieval);
+        record(question, sources, RagRetrievalLogStatus.TIMEOUT,
+                result.grounded(), startedAt, "SERVER_TIMEOUT");
+        return result;
     }
 
     private RetrievalOutcome retrieve(String question) {
@@ -695,12 +730,6 @@ public class RagAnswerService {
         logStore.record(new RagRetrievalLog(null, question, ANSWER_TOP_K,
                 ANSWER_SIMILARITY_THRESHOLD, PROMPT_VERSION, status, grounded,
                 retrievalSources, elapsedMillis, errorType, LocalDateTime.now()));
-    }
-
-    private static final class RagAnswerTimeoutException extends RuntimeException {
-        private RagAnswerTimeoutException() {
-            super("回答生成超时");
-        }
     }
 
     private static final class RagAnswerOverloadedException extends RuntimeException {

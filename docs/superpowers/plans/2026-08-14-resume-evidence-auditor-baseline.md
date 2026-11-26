@@ -151,4 +151,4 @@ Stage only files named in this plan. Verify `git diff --cached --name-status`, `
 
 Run: `git commit -m "feat: 增加简历证据审计基线"`
 
-Expected: one commit on `codex/bootstrap-governance`; no push, migration execution, or paid model call.
+Expected: one commit on `feature/bootstrap-governance`; no push, migration execution, or paid model call.

@@ -11,6 +11,7 @@ frontend/dist/
 *.iml
 .env
 application-local.yml
+!src/main/resources/application-local.yml
 application-private.yml
 *.log
 .DS_Store

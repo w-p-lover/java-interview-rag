@@ -39,7 +39,7 @@ public class ModelProviderConfiguration {
             @Qualifier("modelProviderChatRestClientBuilder") RestClient.Builder chatRestClientBuilder,
             @Qualifier("dashScopeEmbeddingRestClientBuilder") RestClient.Builder restClientBuilder,
             @Qualifier("dashScopeEmbeddingRetryTemplate") RetryTemplate embeddingRetryTemplate) {
-        return new OpenAiCompatibleModelProviderClientFactory(
+        return new OpenAiCompatibleClientFactory(
                 chatRestClientBuilder, restClientBuilder, embeddingRetryTemplate);
     }
 

@@ -21,6 +21,8 @@ python evaluation/run_deploy_smoke.py
 
 `run_deploy_smoke.py` 只读检查迁移编号连续性、后端健康、资料目录、评分实验入口、前端首页和 `/api` 反向代理，不调用模型、不导入资料，也不改写业务数据。脚本不能替代生产备份恢复演练；备份文件和恢复目标应在部署环境单独准备。
 
+启动依赖、四类持久卷、旧容器迁移与停机备份/隔离恢复步骤见 [部署与恢复说明](../deploy/README.md)。本机没有Docker，尚未执行真实容器与恢复验收。
+
 PDF 正文提取的独立质量基线见 `evaluation/pdf/README.md`。该基线不依赖 RAG 语料、
 数据库或模型调用。
 
